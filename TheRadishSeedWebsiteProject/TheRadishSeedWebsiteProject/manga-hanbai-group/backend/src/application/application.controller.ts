@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Query, Requ
 import { ApplicationService } from './application.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ProjectOwnedGuard } from '../auth/guards/project-owned.guard';
@@ -23,11 +24,10 @@ export class ApplicationController {
   @Get()
   async findAll(
     @Request() req,
-    @Query('page') page: number = 1,
-    @Query('limit') limit: number = 10,
+    @Query() pagination: PaginationDto,
     @Query('status') status?: string,
   ) {
-    return this.applicationService.findAll(page, limit, status, req.user);
+    return this.applicationService.findAll(pagination.page ?? 1, pagination.limit ?? 10, status, req.user);
   }
 
   @Get('mine')

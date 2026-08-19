@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSubmissionDto } from './dto/create-submission.dto';
 import { UpdateSubmissionDto } from './dto/update-submission.dto';
@@ -96,9 +96,15 @@ export class SubmissionService {
       throw new NotFoundException('稿件不存在');
     }
 
+    // 乐观锁：传入 version 时校验一致，不一致说明已被他人修改
+    const { version, ...data } = updateSubmissionDto;
+    if (version !== undefined && version !== existing.version) {
+      throw new ConflictException('稿件已被其他用户修改，请刷新后重试');
+    }
+
     const updated = await this.prisma.submission.update({
       where: { id },
-      data: updateSubmissionDto,
+      data: { ...data, version: { increment: 1 } },
     });
 
     if (updateSubmissionDto.status === 'approved') {

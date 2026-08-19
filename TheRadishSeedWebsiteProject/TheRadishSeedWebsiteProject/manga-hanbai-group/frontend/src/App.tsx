@@ -1,18 +1,29 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 import ToastHost from './components/ToastHost';
-import Home from './pages/Home';
-import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import ProjectDetail from './pages/ProjectDetail.jsx';
-import AdminDashboard from './pages/AdminDashboard';
-import MangaDetailPage from './pages/MangaDetailPage';
-import NotFound from './pages/NotFound';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import Profile from './pages/Profile';
+
+// 路由级代码分割：页面按需加载，减小首包体积
+const Home = lazy(() => import('./pages/Home'));
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail.jsx'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const MangaDetailPage = lazy(() => import('./pages/MangaDetailPage'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+
+const RouteLoading = () => (
+  <div className="route-loading">
+    <div className="loading-spinner"></div>
+    <p className="loading-text">加载中...</p>
+  </div>
+);
 
 function App() {
   return (
@@ -20,7 +31,8 @@ function App() {
       <AuthProvider>
         <ToastHost />
         <Router>
-          <Routes>
+          <Suspense fallback={<RouteLoading />}>
+            <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -51,6 +63,14 @@ function App() {
               }
             />
             <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <Notifications />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/admin"
               element={
                 <ProtectedRoute requireAdmin>
@@ -59,7 +79,8 @@ function App() {
               }
             />
             <Route path="*" element={<NotFound />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </Router>
       </AuthProvider>
     </ErrorBoundary>

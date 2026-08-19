@@ -101,9 +101,15 @@ export class ApplicationService {
       throw new NotFoundException('申请不存在');
     }
 
+    // 乐观锁：传入 version 时校验一致，不一致说明已被他人修改
+    const { version, ...data } = updateApplicationDto;
+    if (version !== undefined && version !== existing.version) {
+      throw new ConflictException('申请已被其他用户修改，请刷新后重试');
+    }
+
     const updated = await this.prisma.application.update({
       where: { id },
-      data: updateApplicationDto,
+      data: { ...data, version: { increment: 1 } },
     });
 
     if (updateApplicationDto.status === 'approved') {

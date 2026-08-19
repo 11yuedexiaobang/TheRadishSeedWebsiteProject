@@ -1,4 +1,4 @@
-﻿import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateMangaDto } from './dto/create-manga.dto';
 import { UpdateMangaDto } from './dto/update-manga.dto';
@@ -96,9 +96,22 @@ export class MangaService {
   }
 
   async update(id: string, updateMangaDto: UpdateMangaDto) {
+    const existing = await this.prisma.manga.findFirst({
+      where: { id, deletedAt: null },
+    });
+    if (!existing) {
+      throw new NotFoundException('漫画不存在');
+    }
+
+    // 乐观锁：传入 version 时校验一致，不一致说明已被他人修改
+    const { version, ...data } = updateMangaDto;
+    if (version !== undefined && version !== existing.version) {
+      throw new ConflictException('漫画已被其他用户修改，请刷新后重试');
+    }
+
     return this.prisma.manga.update({
       where: { id },
-      data: updateMangaDto,
+      data: { ...data, version: { increment: 1 } },
     });
   }
 

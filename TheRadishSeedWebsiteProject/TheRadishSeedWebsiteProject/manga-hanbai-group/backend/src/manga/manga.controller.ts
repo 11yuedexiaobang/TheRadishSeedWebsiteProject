@@ -4,6 +4,7 @@ import { CreateMangaDto } from './dto/create-manga.dto';
 import { UpdateMangaDto } from './dto/update-manga.dto';
 import { CreateChapterDto } from './dto/create-chapter.dto';
 import { CreateBonusDto } from './dto/create-bonus.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -28,13 +29,14 @@ export class MangaController {
 
   @Get()
   async findAll(
+    @Query() pagination: PaginationDto,
     @Query('projectId') projectId?: string,
-    @Query('page') page: number = 1,
-    @Query('limit') limit: number = 10,
     @Query('search') search?: string,
     @Query('status') status?: string,
     @Query('genre') genre?: string,
   ) {
+    const page = pagination.page ?? 1;
+    const limit = pagination.limit ?? 10;
     if (projectId) {
       return this.mangaService.findByProject(projectId, page, limit);
     }

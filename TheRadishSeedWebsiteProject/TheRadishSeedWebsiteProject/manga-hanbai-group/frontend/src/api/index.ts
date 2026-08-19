@@ -52,6 +52,21 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    if (!originalRequest) return Promise.reject(error);
+
+    // 通用失败重试：仅 GET 请求（避免写操作重复提交），5xx 或网络错误，最多 2 次，指数退避
+    const retryableMethod = (originalRequest.method || 'get').toLowerCase() === 'get';
+    const statusCode = error.response?.status;
+    const isNetworkError = !error.response;
+    if (
+      retryableMethod &&
+      (originalRequest._retryCount || 0) < 2 &&
+      (isNetworkError || (statusCode >= 500 && statusCode <= 599))
+    ) {
+      originalRequest._retryCount = (originalRequest._retryCount || 0) + 1;
+      await new Promise((r) => setTimeout(r, 600 * originalRequest._retryCount));
+      return api(originalRequest);
+    }
 
     if (!error.response) {
       if (error.code === 'ECONNABORTED') {

@@ -45,6 +45,7 @@ model Project {
   members      Member[]
   chatMessages ChatMessage[]
   deletedAt    DateTime?
+  version      Int                @default(0)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
@@ -73,6 +74,7 @@ model Manga {
   chapterList   Chapter[]
   bonus         Bonus[]
   deletedAt     DateTime?
+  version       Int       @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -133,6 +135,7 @@ model Application {
   experience  String?  @db.Text
   status      String   @default("pending")
   deletedAt   DateTime?
+  version     Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -154,6 +157,7 @@ model Submission {
   status      String   @default("pending")
   feedback    String?  @db.Text
   deletedAt   DateTime?
+  version     Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Query, Requ
 import { SubmissionService } from './submission.service';
 import { CreateSubmissionDto } from './dto/create-submission.dto';
 import { UpdateSubmissionDto } from './dto/update-submission.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ProjectOwnedGuard } from '../auth/guards/project-owned.guard';
@@ -23,11 +24,10 @@ export class SubmissionController {
   @Get()
   async findAll(
     @Request() req,
-    @Query('page') page: number = 1,
-    @Query('limit') limit: number = 10,
+    @Query() pagination: PaginationDto,
     @Query('status') status?: string,
   ) {
-    return this.submissionService.findAll(page, limit, status, req.user);
+    return this.submissionService.findAll(pagination.page ?? 1, pagination.limit ?? 10, status, req.user);
   }
 
   @Get('mine')

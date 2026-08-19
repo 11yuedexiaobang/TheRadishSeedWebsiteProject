@@ -275,6 +275,17 @@ const Navbar: React.FC = () => {
                           </div>
                         </div>
                       ))}
+                      <div className="notification-dropdown-footer">
+                        <button
+                          className="notification-view-all"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            navigate('/notifications');
+                          }}
+                        >
+                          查看全部通知 →
+                        </button>
+                      </div>
                     </div>
                 </div>
               )}

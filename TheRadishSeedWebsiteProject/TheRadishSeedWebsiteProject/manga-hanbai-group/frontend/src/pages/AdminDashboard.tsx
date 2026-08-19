@@ -56,7 +56,7 @@ const AdminDashboard: React.FC = () => {
       if (appsRes.status === 'fulfilled') setApplications(appsRes.value.data);
       if (subsRes.status === 'fulfilled') setSubmissions(subsRes.value.data);
       if (projectsRes.status === 'fulfilled') setProjects(projectsRes.value);
-    } catch (error) {
+    } catch {
       toast.error('加载数据失败');
     }
   };
@@ -79,7 +79,7 @@ const AdminDashboard: React.FC = () => {
       await deleteManga(id);
       toast.success('已删除');
       loadAll();
-    } catch (error) {
+    } catch {
       toast.error('删除失败');
     }
   };
@@ -107,7 +107,7 @@ const AdminDashboard: React.FC = () => {
       await updateApplication(id, { status });
       toast.success(status === 'approved' ? '申请已通过' : '申请已拒绝');
       loadAll();
-    } catch (error) {
+    } catch {
       toast.error('操作失败');
     }
   };
@@ -117,7 +117,7 @@ const AdminDashboard: React.FC = () => {
       await updateSubmission(id, { status });
       toast.success(status === 'approved' ? '稿件已通过' : '稿件已拒绝');
       loadAll();
-    } catch (error) {
+    } catch {
       toast.error('操作失败');
     }
   };
@@ -393,7 +393,7 @@ const AdminDashboard: React.FC = () => {
       });
       setSettings(updated);
       toast.success('设置已保存');
-    } catch (error) {
+    } catch {
       toast.error('保存失败');
     } finally {
       setSettingsSaving(false);
@@ -408,7 +408,7 @@ const AdminDashboard: React.FC = () => {
       const uploaded = await uploadImage(file);
       setSettings((prev) => ({ ...prev, joinQrImageUrl: uploaded.url }));
       toast.success('二维码图片已上传，点击保存生效');
-    } catch (error) {
+    } catch {
       toast.error('图片上传失败');
     } finally {
       setQrUploading(false);

@@ -60,19 +60,25 @@ async function bootstrap() {
   
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('萝卜子汉化组管理系统 API')
-    .setDescription('Manga Distribution Group Backend API 文档')
-    .setVersion('1.0.0')
-    .addBearerAuth()
-    .addServer(`http://localhost:${port}`)
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api-docs', app, document);
-  
+  // Swagger 仅开发/测试环境暴露，生产环境关闭（防止 API 结构泄露）
+  const isProduction = process.env.NODE_ENV === 'production';
+  if (!isProduction) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('萝卜子汉化组管理系统 API')
+      .setDescription('Manga Distribution Group Backend API 文档')
+      .setVersion('1.0.0')
+      .addBearerAuth()
+      .addServer(`http://localhost:${port}`)
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api-docs', app, document);
+  }
+
   await app.listen(port);
   console.log(`🚀 Manga Distribution Group Backend is running on: http://localhost:${port}`);
-  console.log(`📚 Swagger 文档: http://localhost:${port}/api-docs`);
+  if (!isProduction) {
+    console.log(`📚 Swagger 文档: http://localhost:${port}/api-docs`);
+  }
 }
 
 bootstrap();

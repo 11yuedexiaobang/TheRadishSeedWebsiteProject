@@ -14,6 +14,7 @@ import { InviteCodesModule } from './invite-codes/invite-codes.module';
 import { CarouselModule } from './carousel/carousel.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { SettingsModule } from './settings/settings.module';
+import { StatsModule } from './stats/stats.module';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
@@ -43,6 +44,7 @@ import { CsrfGuard } from './auth/csrf.guard';
     CarouselModule,
     NotificationsModule,
     SettingsModule,
+    StatsModule,
   ],
   providers: [
     {

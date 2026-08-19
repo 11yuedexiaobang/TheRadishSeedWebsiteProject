@@ -1,5 +1,4 @@
 import { IsString, IsOptional, IsInt, Min } from 'class-validator';
-
 export class UpdateMangaDto {
   @IsString()
   @IsOptional()
@@ -54,4 +53,9 @@ export class UpdateMangaDto {
   @IsString()
   @IsOptional()
   length?: string;
+
+  /** 乐观锁版本号（可选；不传则跳过版本校验） */
+  @IsInt()
+  @IsOptional()
+  version?: number;
 }

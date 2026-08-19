@@ -11,7 +11,7 @@ const InviteCodeGenerator: React.FC = () => {
     try {
       const result = await getInviteCodes(1, 100);
       setInviteCodes(result.data);
-    } catch (error) {
+    } catch {
       toast.error('加载邀请码列表失败');
     }
   };

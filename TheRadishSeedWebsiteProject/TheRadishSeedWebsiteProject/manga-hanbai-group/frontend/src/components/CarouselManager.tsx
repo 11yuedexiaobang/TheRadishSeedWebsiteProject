@@ -149,7 +149,7 @@ const CarouselManager: React.FC = () => {
           setError('');
 
           setTimeout(() => setSuccess(''), 3000);
-        } catch (err) {
+        } catch {
           toast.error('保存轮播图到后端失败');
         } finally {
           setIsLoading(false);
@@ -162,7 +162,7 @@ const CarouselManager: React.FC = () => {
       };
       
       img.src = newImageUrl.trim();
-    } catch (err) {
+    } catch {
       setError('添加图片失败，请稍后重试');
       setIsLoading(false);
     }
@@ -240,7 +240,7 @@ const CarouselManager: React.FC = () => {
       setError('');
 
       setTimeout(() => setSuccess(''), 3000);
-    } catch (err) {
+    } catch {
       toast.error('删除失败，请重试');
     }
   };
@@ -262,7 +262,7 @@ const CarouselManager: React.FC = () => {
       setError('');
 
       setTimeout(() => setSuccess(''), 3000);
-    } catch (err) {
+    } catch {
       toast.error('更新失败，请重试');
     }
   };

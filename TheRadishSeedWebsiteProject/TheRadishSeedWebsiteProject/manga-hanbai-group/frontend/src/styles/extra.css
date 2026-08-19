@@ -456,3 +456,55 @@ body {
 .notification-dropdown-item:hover {
   background: rgba(0, 0, 0, 0.06);
 }
+
+/* ========== 通知中心页 ========== */
+.notifications-page {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.notifications-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.notifications-page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+}
+
+.notification-page-list {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #eee);
+  border-radius: 8px;
+  padding: 8px 0;
+}
+
+.notification-page-list .notification-item {
+  cursor: pointer;
+}
+
+.notification-dropdown-footer {
+  border-top: 1px solid var(--border-color, #eee);
+}
+
+.notification-view-all {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  text-align: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--primary-color, #1976d2);
+  font-size: 0.85rem;
+}
+
+.notification-view-all:hover {
+  background: rgba(0, 0, 0, 0.04);
+}

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
@@ -54,9 +54,22 @@ export class ProjectService {
   }
 
   async update(id: string, updateProjectDto: UpdateProjectDto) {
+    const existing = await this.prisma.project.findFirst({
+      where: { id, deletedAt: null },
+    });
+    if (!existing) {
+      throw new NotFoundException('项目不存在');
+    }
+
+    // 乐观锁：传入 version 时校验一致，不一致说明已被他人修改
+    const { version, ...data } = updateProjectDto;
+    if (version !== undefined && version !== existing.version) {
+      throw new ConflictException('项目已被其他用户修改，请刷新后重试');
+    }
+
     return this.prisma.project.update({
       where: { id },
-      data: updateProjectDto,
+      data: { ...data, version: { increment: 1 } },
     });
   }
 

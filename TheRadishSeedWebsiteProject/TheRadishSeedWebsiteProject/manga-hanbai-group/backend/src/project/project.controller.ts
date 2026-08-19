@@ -3,6 +3,7 @@ import { ProjectService } from './project.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { UpdateMemberDto } from './dto/update-member.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ProjectOwnedGuard } from '../auth/guards/project-owned.guard';
@@ -23,11 +24,8 @@ export class ProjectController {
   }
 
   @Get()
-  async findAll(
-    @Query('page') page: number = 1,
-    @Query('limit') limit: number = 10,
-  ) {
-    return this.projectService.findAll(page, limit);
+  async findAll(@Query() pagination: PaginationDto) {
+    return this.projectService.findAll(pagination.page ?? 1, pagination.limit ?? 10);
   }
 
   @Get(':id')

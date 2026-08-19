@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getProjectById } from '../api/project';
 import { createApplication } from '../api/application';
@@ -22,7 +22,19 @@ const ProjectDetail = () => {
   const [uploading, setUploading] = useState(false);
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { joinProject, leaveProject, sendMessage, getHistory, messages } = useSocket('http://localhost:3001');
+  const { joinProject, leaveProject, sendMessage, getHistory, messages } = useSocket();
+
+  const fetchProject = useCallback(async () => {
+    try {
+      const data = await getProjectById(id);
+      setProject(data);
+    } catch (error) {
+      console.error('Failed to fetch project:', error);
+      navigate('/dashboard');
+    } finally {
+      setLoading(false);
+    }
+  }, [id, navigate]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -37,19 +49,7 @@ const ProjectDetail = () => {
     return () => {
       leaveProject(id);
     };
-  }, [id, navigate, joinProject, leaveProject, getHistory, isAuthenticated]);
-
-  const fetchProject = async () => {
-    try {
-      const data = await getProjectById(id);
-      setProject(data);
-    } catch (error) {
-      console.error('Failed to fetch project:', error);
-      navigate('/dashboard');
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [id, navigate, joinProject, leaveProject, getHistory, isAuthenticated, fetchProject]);
 
   const handleApplicationSubmit = async (e) => {
     e.preventDefault();
