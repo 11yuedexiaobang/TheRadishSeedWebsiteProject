@@ -20,3 +20,5 @@ logs/
 *.log
 .DS_Store
 Thumbs.db
+
+*.err
