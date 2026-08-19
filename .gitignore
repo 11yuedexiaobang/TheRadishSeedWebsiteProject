@@ -1,0 +1,21 @@
+# ===== 工具与缓存目录 =====
+.omo/
+.playwright-mcp/
+.pnpm-store/
+.dsh-tools/
+
+# ===== 依赖与构建产物 =====
+node_modules/
+dist/
+
+# ===== 环境配置与运行时数据 =====
+.env
+.env.local
+.env.*.local
+uploads/
+backups/
+
+# ===== 杂项 =====
+*.log
+.DS_Store
+Thumbs.db

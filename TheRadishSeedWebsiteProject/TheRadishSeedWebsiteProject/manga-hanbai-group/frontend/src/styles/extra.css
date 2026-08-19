@@ -1,0 +1,458 @@
+/* ========== Navbar 通知 ========== */
+.navbar-notifications {
+  position: relative;
+  display: inline-flex;
+}
+
+.notification-bell {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  background: #e91e63;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 9px;
+  text-align: center;
+  padding: 0 4px;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 320px;
+  max-height: 400px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #eee);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  overflow: hidden;
+}
+
+.notification-dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-color, #eee);
+}
+
+.notification-read-all {
+  background: none;
+  border: none;
+  color: var(--accent-color, #e91e63);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.notification-list {
+  overflow-y: auto;
+  max-height: 330px;
+}
+
+.notification-empty {
+  padding: 24px;
+  text-align: center;
+  color: #999;
+}
+
+.notification-item {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color, #eee);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.notification-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.notification-item.unread {
+  background: rgba(233, 30, 99, 0.06);
+}
+
+.notification-item-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.notification-item-content {
+  font-size: 0.8rem;
+  color: #777;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notification-item-time {
+  font-size: 0.7rem;
+  color: #aaa;
+  margin-top: 4px;
+}
+
+/* ========== 其他 ========== */
+.api-down-banner {
+  background: rgba(198, 40, 40, 0.1);
+  color: #c62828;
+  border: 1px solid rgba(198, 40, 40, 0.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+
+.empty-cell {
+  text-align: center;
+  color: #999;
+  padding: 24px !important;
+}
+
+/* ========== 二维码弹窗 ========== */
+.qrcode-modal-content {
+  text-align: center;
+  padding: 4px 0;
+}
+
+.qrcode-modal-content p {
+  margin: 8px 0;
+  color: var(--text-secondary, #666);
+  line-height: 1.6;
+}
+
+.qrcode-container {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0;
+}
+
+.qrcode-image {
+  width: 200px;
+  height: 200px;
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--border-color, #eee);
+  border-radius: 8px;
+  padding: 8px;
+  background: #fff;
+}
+
+.qrcode-note {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #666);
+}
+
+/* ============================================
+   首页视觉增强（在 index.css 基础上叠加）
+   ============================================ */
+
+/* 1. 页面背景：轻柔渐变，增加层次 */
+body {
+  background: linear-gradient(180deg, var(--bg-primary, #fff) 0%, #f4f6ff 100%);
+  background-attachment: fixed;
+}
+
+/* 2. 顶部导航：吸顶 + 毛玻璃 */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background-color: color-mix(in srgb, var(--bg-primary) 82%, transparent);
+  box-shadow: 0 1px 0 rgba(99, 102, 241, 0.08), 0 8px 24px rgba(99, 102, 241, 0.06);
+}
+
+/* 3. 轮播图：圆角容器阴影已具备，增强指示器为胶囊形强调色 */
+.carousel-indicators {
+  gap: 8px;
+}
+
+.carousel-indicator {
+  width: 22px;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.55);
+  transition: all 0.3s ease;
+}
+
+.carousel-indicator:hover {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.carousel-indicator.active {
+  width: 32px;
+  background: linear-gradient(90deg, var(--primary-color, #6366f1), var(--accent-color, #8b5cf6));
+  border: none;
+  transform: none;
+}
+
+/* 4. 搜索表单：卡片化 + 聚焦光环 */
+.search-container {
+  border-radius: var(--radius-xl, 16px);
+  background: var(--bg-primary, #fff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.08);
+  padding: 20px 24px;
+  margin-bottom: var(--spacing-xl, 24px);
+}
+
+.search-field input,
+.search-field select {
+  border-radius: var(--radius-md, 8px);
+  transition: all 0.2s ease;
+}
+
+.search-field input:focus,
+.search-field select:focus {
+  border-color: var(--primary-color, #6366f1);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* 状态筛选标签：hover/active 填色 */
+.status-tag {
+  transition: all 0.2s ease;
+}
+
+.status-tag:hover {
+  background-color: var(--primary-color, #6366f1);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* 搜索主按钮：渐变 + 光晕 */
+.search-btn-primary {
+  background: linear-gradient(135deg, var(--primary-color, #6366f1), var(--accent-color, #8b5cf6));
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+.search-btn-primary:hover {
+  background: linear-gradient(135deg, var(--primary-dark, #4f46e5), var(--accent-color, #8b5cf6));
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+}
+
+/* 5. 漫画卡片：阴影加深 + 状态徽章渐变 */
+.manga-card {
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.08);
+}
+
+.manga-card:hover {
+  box-shadow: 0 16px 32px rgba(99, 102, 241, 0.16);
+}
+
+.manga-status-badge {
+  background: linear-gradient(135deg, var(--primary-color, #6366f1), var(--accent-color, #8b5cf6));
+}
+
+/* 6. 分页：当前页实心强调 */
+.pagination-current {
+  background: linear-gradient(135deg, var(--primary-color, #6366f1), var(--accent-color, #8b5cf6));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* 7. 细滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary, #f9fafb);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--primary-color, #6366f1), var(--accent-color, #8b5cf6));
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  filter: brightness(0.9);
+}
+
+/* ========== 详情页：常驻徽章 ========== */
+.resident-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary-color, #6366f1), var(--accent-color, #8b5cf6));
+  white-space: nowrap;
+}
+
+/* ========== 详情页：顶部导航栏（返回按钮） ========== */
+.manga-detail-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+  background-color: color-mix(in srgb, var(--bg-primary, #fff) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.manga-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 999px;
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary, #111827);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm, none);
+}
+
+.manga-detail-back:hover {
+  color: var(--primary-color, #6366f1);
+  border-color: var(--primary-color, #6366f1);
+  transform: translateX(-2px);
+}
+
+/* ============================================
+   多端适配（响应式）
+   ============================================ */
+
+/* 平板：漫画卡片 3 列 */
+@media (max-width: 1024px) {
+  .manga-group {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+/* 平板窄 / 手机横屏：2 列 */
+@media (max-width: 768px) {
+  .manga-group {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .search-container {
+    padding: 16px;
+  }
+
+  .navbar {
+    padding: 10px 0;
+  }
+
+  .navbar-content {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .manga-detail-container {
+    padding: 0 12px !important;
+  }
+
+  /* 详情页头部：封面与信息上下堆叠 */
+  .manga-header {
+    grid-template-columns: 1fr !important;
+  }
+
+  .manga-cover-section {
+    max-width: 220px;
+    margin: 0 auto;
+  }
+
+  /* 成员表格横向滚动，避免溢出 */
+  .members-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .members-table {
+    min-width: 720px;
+  }
+
+  .chapters-grid {
+    gap: 8px !important;
+  }
+
+  .chapter-item {
+    min-width: 44px;
+    height: 44px !important;
+  }
+}
+
+/* 手机竖屏：单列 + 导航精简 */
+@media (max-width: 480px) {
+  .manga-group {
+    grid-template-columns: 1fr !important;
+  }
+
+  .navbar-actions {
+    gap: 6px;
+  }
+
+  .navbar-button {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+
+  .navbar-button.join-button {
+    display: none; /* 手机上隐藏"点我加入"减少拥挤 */
+  }
+
+  .home-hero-title {
+    font-size: 1.8rem !important;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .notification-dropdown {
+    width: 280px;
+    right: -80px;
+  }
+}
+
+/* ========== Navbar 用户菜单 ========== */
+.navbar-user {
+  position: relative;
+  display: inline-flex;
+}
+
+.user-dropdown {
+  width: 160px;
+  right: 0;
+}
+
+.notification-dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: inherit;
+}
+
+.notification-dropdown-item:hover {
+  background: rgba(0, 0, 0, 0.06);
+}

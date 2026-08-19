@@ -1,0 +1,269 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextIndex"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+  relationMode = "foreignKeys"
+}
+
+model User {
+  id          String           @id @default(cuid()) @db.VarChar(36)
+  username    String           @unique @db.VarChar(50)
+  email       String           @unique @db.VarChar(100)
+  password    String           @db.VarChar(100)
+  role        String           @default("member")
+  name        String?          @db.VarChar(50)
+  avatar      String?          @db.VarChar(255)
+  isVerified  Boolean          @default(false)
+  deletedAt   DateTime?
+  applications Application[]
+  submissions Submission[]
+  projects    Project[]
+  members     Member[]
+  notifications Notification[]
+  chatMessages ChatMessage[]
+  inviteCodesUsed InviteCode[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([role])
+}
+
+model Project {
+  id           String           @id @default(cuid()) @db.VarChar(36)
+  name         String           @db.VarChar(100)
+  description  String?          @db.Text
+  status       String           @default("active")
+  managerId    String @db.VarChar(36)
+  manager      User             @relation(fields: [managerId], references: [id])
+  mangas       Manga[]
+  applications Application[]
+  submissions  Submission[]
+  members      Member[]
+  chatMessages ChatMessage[]
+  deletedAt    DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([managerId])
+  @@index([status])
+}
+
+model Manga {
+  id            String    @id @default(cuid()) @db.VarChar(36)
+  title         String    @db.VarChar(200)
+  originalTitle String?   @db.VarChar(200)
+  author        String?   @db.VarChar(100)
+  artist        String?   @db.VarChar(100)
+  genre         String    @db.VarChar(255)
+  status        String    @default("ongoing")
+  projectId     String @db.VarChar(36)
+  project       Project   @relation(fields: [projectId], references: [id])
+  chapters      Int       @default(0)
+  volume        Int       @default(0)
+  // 展示字段（MangaDetail 页面）
+  coverImage    String?   @db.VarChar(255)
+  synopsis      String?   @db.Text
+  originalUrl   String?   @db.VarChar(255)
+  magazine      String?   @db.VarChar(100)
+  length        String?   @db.VarChar(50)
+  chapterList   Chapter[]
+  bonus         Bonus[]
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+  @@fulltext([title, originalTitle, author])
+}
+
+model Chapter {
+  id            String   @id @default(cuid()) @db.VarChar(36)
+  mangaId       String @db.VarChar(36)
+  manga         Manga    @relation(fields: [mangaId], references: [id])
+  chapterNumber Int
+  title         String?  @db.VarChar(200)
+  releaseDate   DateTime?
+  createdAt     DateTime @default(now())
+
+  @@unique([mangaId, chapterNumber])
+  @@index([mangaId])
+}
+
+model Bonus {
+  id          String   @id @default(cuid()) @db.VarChar(36)
+  mangaId     String @db.VarChar(36)
+  manga       Manga    @relation(fields: [mangaId], references: [id])
+  title       String   @db.VarChar(200)
+  content     String?  @db.Text
+  releaseDate DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([mangaId])
+}
+
+model Member {
+  id              String    @id @default(cuid()) @db.VarChar(36)
+  projectId       String @db.VarChar(36)
+  project         Project   @relation(fields: [projectId], references: [id])
+  userId          String @db.VarChar(36)
+  user            User      @relation(fields: [userId], references: [id])
+  position        String    @default("member") // 岗位：翻译/校对/嵌字/审核
+  role            String    @default("member") // 职阶：组长/组员
+  firstContact    DateTime?
+  lastSubmission  DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model Application {
+  id          String   @id @default(cuid()) @db.VarChar(36)
+  userId      String @db.VarChar(36)
+  user        User     @relation(fields: [userId], references: [id])
+  projectId   String @db.VarChar(36)
+  project     Project  @relation(fields: [projectId], references: [id])
+  skills      Json
+  experience  String?  @db.Text
+  status      String   @default("pending")
+  deletedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, projectId])
+  @@index([projectId])
+  @@index([status])
+}
+
+model Submission {
+  id          String   @id @default(cuid()) @db.VarChar(36)
+  userId      String @db.VarChar(36)
+  user        User     @relation(fields: [userId], references: [id])
+  projectId   String @db.VarChar(36)
+  project     Project  @relation(fields: [projectId], references: [id])
+  type        String   @db.VarChar(50)
+  chapter     Int
+  content     String?  @db.Text
+  files       Json
+  status      String   @default("pending")
+  feedback    String?  @db.Text
+  deletedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid()) @db.VarChar(36)
+  projectId String @db.VarChar(36)
+  project   Project  @relation(fields: [projectId], references: [id])
+  userId    String @db.VarChar(36)
+  user      User     @relation(fields: [userId], references: [id])
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+  @@index([createdAt])
+}
+
+model InviteCode {
+  id              String    @id @default(cuid()) @db.VarChar(36)
+  code            String    @unique @db.VarChar(32)
+  isUsed          Boolean   @default(false)
+  usedByUserId    String? @db.VarChar(36)
+  usedByUser      User?     @relation(fields: [usedByUserId], references: [id])
+  usedAt          DateTime?
+  expiresAt       DateTime?
+  createdByUserId String @db.VarChar(36)
+  createdAt       DateTime  @default(now())
+}
+
+model CarouselItem {
+  id        String   @id @default(cuid())
+  title     String?  @db.VarChar(100)
+  imageUrl  String   @db.VarChar(255)
+  linkUrl   String?  @db.VarChar(255)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique @db.VarChar(100)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid()) @db.VarChar(36)
+  userId    String @db.VarChar(36)
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   @db.VarChar(50) // application/submission/system
+  title     String   @db.VarChar(200)
+  content   String?  @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid()) @db.VarChar(36)
+  username  String
+  ipAddress String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([username])
+  @@index([createdAt])
+}
+
+model AccountLock {
+  id            String   @id @default(cuid()) @db.VarChar(36)
+  username      String   @unique
+  lockUntil     DateTime
+  isHourlyLimit Boolean
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([lockUntil])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid()) @db.VarChar(36)
+  userId    String @db.VarChar(36)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid()) @db.VarChar(36)
+  userId    String @db.VarChar(36)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid()) @db.VarChar(36)
+  userId    String @db.VarChar(36)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
