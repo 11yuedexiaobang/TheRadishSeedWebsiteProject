@@ -791,7 +791,7 @@ body {
 
 /* 容器样式 */
 .container {
-  max-width: 1280px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 var(--spacing-lg);
   width: 100%;
@@ -983,10 +983,10 @@ body {
   box-shadow: var(--shadow-lg);
 }
 
-/* 漫画组样式 - 每组4个漫画 */
+/* 漫画组样式 - 自动适应列数（根据视口宽度自动摆放） */
 .manga-group {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: var(--spacing-lg);
   margin-bottom: var(--spacing-xl);
 }
@@ -1532,10 +1532,10 @@ body {
     padding: 12px;
   }
   
-  /* 移动设备 - 单列布局 */
+  /* 移动设备 - 自动两列紧凑布局 */
   .manga-group {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 14px;
     margin-bottom: 20px;
   }
   
@@ -1579,9 +1579,9 @@ body {
     padding: 0 20px;
   }
   
-  /* 平板设备 - 双列布局 */
+  /* 平板设备 - 自动 2-3 列 */
   .manga-group {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 20px;
     margin-bottom: 24px;
   }
@@ -1593,9 +1593,9 @@ body {
 
 /* 大屏设备响应式设计 */
 @media (min-width: 1025px) {
-  /* 大屏设备 - 四列布局 */
+  /* 大屏设备 - 自动 4-6 列（超宽屏自动更多列） */
   .manga-group {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 24px;
     margin-bottom: 32px;
   }
@@ -1607,7 +1607,7 @@ code {
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 20px;
 }

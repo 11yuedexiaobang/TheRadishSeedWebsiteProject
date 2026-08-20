@@ -645,3 +645,28 @@ body {
 .admin-button:hover {
   background: linear-gradient(135deg, var(--accent-color), var(--primary-hover));
 }
+
+/* ========== 响应式布局增强（参考提灯喵） ========== */
+/* 极窄屏（手机竖屏）：漫画单列大卡，封面主导 */
+@media (max-width: 480px) {
+  .manga-group {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .manga-cover {
+    aspect-ratio: 16/10;
+  }
+
+  /* 轮播在手机更高一些 */
+  .carousel-slide {
+    aspect-ratio: 16/9;
+  }
+}
+
+/* 超宽屏（>1600px）：进一步放大可用空间 */
+@media (min-width: 1601px) {
+  .manga-group {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
