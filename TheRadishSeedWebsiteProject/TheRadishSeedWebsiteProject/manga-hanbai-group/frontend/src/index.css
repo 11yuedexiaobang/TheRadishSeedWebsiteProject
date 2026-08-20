@@ -27,15 +27,15 @@ body {
   --transition: all 0.3s ease;
   --transition-fast: all 0.15s ease;
   --transition-slow: all 0.5s ease;
-  /* 主色调 - 现代蓝紫色调 */
-  --primary-color: #6366f1;
-  --primary-hover: #4f46e5;
-  --primary-light: #e0e7ff;
-  --primary-dark: #4338ca;
+  /* 主色调 - 暖橙系（参考提灯喵汉化组风格） */
+  --primary-color: #f97316;
+  --primary-hover: #ea580c;
+  --primary-light: #ffedd5;
+  --primary-dark: #c2410c;
   
-  /* 辅助色 - 增加视觉层次 */
-  --accent-color: #8b5cf6;
-  --accent-light: #ddd6fe;
+  /* 辅助色 - 粉色调增加动漫气质 */
+  --accent-color: #ec4899;
+  --accent-light: #fce7f3;
   
   /* 中性色 - 优化对比度和可读性 */
   --bg-primary: #ffffff;
@@ -88,14 +88,14 @@ body {
 
 /* 夜间模式配色 - 符合WCAG 2.1 AA对比度标准 */
 [data-theme="dark"] {
-  /* 主色调 - 保持一致性并确保对比度 */
-  --primary-color: #93c5fd;
-  --primary-hover: #60a5fa;
-  --primary-light: #1e3a8a;
-  --primary-dark: #3b82f6;
+  /* 主色调 - 暖橙系（夜间高对比） */
+  --primary-color: #fb923c;
+  --primary-hover: #fdba74;
+  --primary-light: #431407;
+  --primary-dark: #f97316;
   
-  --accent-color: #c4b5fd;
-  --accent-light: #312e81;
+  --accent-color: #f472b6;
+  --accent-light: #500724;
   
   /* 中性色 - 深色背景优化，确保对比度 */
   --bg-primary: #111827;

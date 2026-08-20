@@ -34,7 +34,7 @@ const ResetPassword: React.FC = () => {
     try {
       await resetPassword(token, newPassword);
       setMessage('密码重置成功，请使用新密码登录');
-      setTimeout(() => navigate('/login'), 1500);
+      setTimeout(() => navigate('/'), 1500);
     } catch (err: any) {
       const msg = err.response?.data?.message || '重置失败，链接可能已过期，请重新申请';
       setError(Array.isArray(msg) ? msg.join('，') : msg);
@@ -89,7 +89,7 @@ const ResetPassword: React.FC = () => {
           </button>
         </form>
         <div className="mt-4" style={{ textAlign: 'center' }}>
-          <Link to="/login">返回登录</Link>
+          <Link to="/">返回首页</Link>
         </div>
       </div>
     </div>

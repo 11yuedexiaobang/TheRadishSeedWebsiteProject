@@ -4,13 +4,14 @@ import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 import ToastHost from './components/ToastHost';
+// 管理后台是管理员登录后的目标页，静态导入保证秒开（其余页面懒加载）
+import AdminDashboard from './pages/AdminDashboard';
 
 // 路由级代码分割：页面按需加载，减小首包体积
 const Home = lazy(() => import('./pages/Home'));
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail.jsx'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const MangaDetailPage = lazy(() => import('./pages/MangaDetailPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));

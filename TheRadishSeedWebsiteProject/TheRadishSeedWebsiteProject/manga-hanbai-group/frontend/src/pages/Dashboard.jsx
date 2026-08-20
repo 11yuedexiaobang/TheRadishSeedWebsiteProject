@@ -70,8 +70,8 @@ const Dashboard = () => {
 
       {isAdmin && (
         <div className="mt-6">
-          <Link to="/admin/review" className="btn btn-primary">
-            审核管理
+          <Link to="/admin" className="btn btn-primary">
+            进入管理后台
           </Link>
         </div>
       )}

@@ -10,18 +10,28 @@
 
 .notification-badge {
   position: absolute;
-  top: -4px;
-  right: -8px;
-  background: #e91e63;
+  top: -3px;
+  right: -6px;
+  background: #ff3b30;
   color: #fff;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  min-width: 18px;
-  height: 18px;
-  line-height: 18px;
+  min-width: 17px;
+  height: 17px;
+  line-height: 15px;
   border-radius: 9px;
   text-align: center;
   padding: 0 4px;
+  border: 2px solid var(--bg-primary, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  z-index: 1;
+  animation: notification-badge-pop 0.3s ease;
+}
+
+@keyframes notification-badge-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .notification-dropdown {
@@ -507,4 +517,131 @@ body {
 
 .notification-view-all:hover {
   background: rgba(0, 0, 0, 0.04);
+}
+
+/* ========== 添加漫画弹窗表单 ========== */
+.add-manga-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.add-manga-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.add-manga-field-full {
+  grid-column: 1 / -1;
+}
+
+.add-manga-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-manga-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.add-manga-label .required {
+  color: var(--error-color);
+}
+
+.add-manga-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.add-manga-input:hover {
+  border-color: var(--border-hover);
+}
+
+.add-manga-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.add-manga-input.error {
+  border-color: var(--error-color);
+}
+
+.add-manga-textarea {
+  resize: vertical;
+  min-height: 80px;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.add-manga-error {
+  font-size: 12px;
+  color: var(--error-color);
+}
+
+.add-manga-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+}
+
+@media (max-width: 480px) {
+  .add-manga-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ========== 参考提灯喵风格增强（暖橙粉主题） ========== */
+/* 导航栏顶部渐变装饰线 */
+.navbar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  z-index: 1;
+}
+
+.navbar {
+  position: sticky;
+}
+
+/* 轮播图圆角 */
+.carousel-slide {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+/* 主按钮橙→粉渐变 */
+.navbar-button {
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+}
+
+.navbar-button:hover {
+  background: linear-gradient(135deg, var(--primary-hover), var(--accent-color));
+}
+
+/* 管理员按钮区分色 */
+.admin-button {
+  background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+}
+
+.admin-button:hover {
+  background: linear-gradient(135deg, var(--accent-color), var(--primary-hover));
 }

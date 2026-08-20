@@ -59,6 +59,10 @@ const Navbar: React.FC = () => {
       try {
         const result = await getNotifications(1, 10);
         setNotifList(result.data);
+        // 打开下拉时同步刷新未读数（列表接口返回权威 unreadCount）
+        if (typeof result.unreadCount === 'number') {
+          setNotifCount(result.unreadCount);
+        }
       } catch {
         setNotifList([]);
       }
@@ -245,7 +249,7 @@ const Navbar: React.FC = () => {
                 <button
                   className="navbar-button notification-bell"
                   onClick={handleNotifToggle}
-                  aria-label="通知"
+                  aria-label={notifCount > 0 ? `通知，${notifCount} 条未读` : '通知'}
                 >
                   🔔
                   {notifCount > 0 && (

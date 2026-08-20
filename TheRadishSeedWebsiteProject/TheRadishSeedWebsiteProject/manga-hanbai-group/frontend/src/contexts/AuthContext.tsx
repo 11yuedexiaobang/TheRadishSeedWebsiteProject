@@ -16,7 +16,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   isAdmin: boolean;
-  login: (username: string, password: string) => Promise<{ success: boolean; message: string }>;
+  login: (username: string, password: string) => Promise<{ success: boolean; message: string; user?: User }>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
 }
@@ -42,11 +42,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const login = async (username: string, password: string): Promise<{ success: boolean; message: string }> => {
+  const login = async (
+    username: string,
+    password: string,
+  ): Promise<{ success: boolean; message: string; user?: User }> => {
     try {
       const response = await api.post('/auth/login', { username, password });
       setUser(response.data.user);
-      return { success: true, message: '登录成功' };
+      return { success: true, message: '登录成功', user: response.data.user };
     } catch (error: any) {
       const message = error.response?.data?.message || error.response?.data?.error || '用户名或密码错误';
       return { success: false, message: Array.isArray(message) ? message.join('，') : message };

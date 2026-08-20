@@ -59,7 +59,7 @@ const ForgotPassword: React.FC = () => {
           </button>
         </form>
         <div className="mt-4" style={{ textAlign: 'center' }}>
-          <Link to="/login">返回登录</Link>
+          <Link to="/">返回首页</Link>
         </div>
       </div>
     </div>

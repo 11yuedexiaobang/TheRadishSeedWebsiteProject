@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import InviteCodeGenerator from '../components/InviteCodeGenerator';
 import CarouselManager from '../components/CarouselManager';
-import { getMangas, deleteManga, createManga, Manga } from '../api/manga';
+import AddMangaModal from '../components/AddMangaModal';
+import { getMangas, deleteManga, Manga } from '../api/manga';
 import { getUsers, AdminUser } from '../api/user';
 import { getApplications, updateApplication, Application } from '../api/application';
 import { getSubmissions, updateSubmission, Submission } from '../api/submission';
@@ -41,6 +42,7 @@ const AdminDashboard: React.FC = () => {
   const [settings, setSettings] = useState({ siteName: '', siteDescription: '', joinQrImageUrl: '' });
   const [qrUploading, setQrUploading] = useState(false);
   const [settingsSaving, setSettingsSaving] = useState(false);
+  const [addMangaOpen, setAddMangaOpen] = useState(false);
 
   const loadAll = async () => {
     try {
@@ -84,22 +86,8 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleAddManga = async () => {
-    const title = window.prompt('请输入漫画标题');
-    if (!title) return;
-    const projectId = window.prompt('请输入所属项目ID（可留空）');
-    try {
-      const project = projects[0];
-      await createManga({
-        title,
-        genre: 'unknown',
-        projectId: projectId || project?.id,
-      });
-      toast.success('漫画已创建');
-      loadAll();
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || '创建失败');
-    }
+  const handleAddManga = () => {
+    setAddMangaOpen(true);
   };
 
   const handleApplicationDecision = async (id: string, status: 'approved' | 'rejected') => {
@@ -547,6 +535,13 @@ const AdminDashboard: React.FC = () => {
           {renderContent()}
         </div>
       </main>
+
+      <AddMangaModal
+        isOpen={addMangaOpen}
+        onClose={() => setAddMangaOpen(false)}
+        projects={projects}
+        onSuccess={loadAll}
+      />
     </div>
   );
 };

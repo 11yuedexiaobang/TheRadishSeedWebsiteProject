@@ -18,7 +18,8 @@ const Login = () => {
     try {
       const result = await login(username, password);
       if (result.success) {
-        navigate('/dashboard');
+        // 管理员进入管理后台，其他角色进入项目列表
+        navigate(result.user?.role === 'admin' ? '/admin' : '/dashboard');
       } else {
         setError(result.message);
       }
