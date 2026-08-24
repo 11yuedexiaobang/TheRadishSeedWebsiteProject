@@ -154,9 +154,9 @@ body {
 }
 
 .navbar-content {
-  max-width: 1280px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 var(--spacing-lg);
+  padding: 0 clamp(16px, 3vw, 40px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -813,10 +813,10 @@ body {
 }
 
 .search-container {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--spacing-md);
-  align-items: center;
+  align-items: end;
   margin-bottom: var(--spacing-md);
 }
 
@@ -824,8 +824,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1;
-  min-width: 220px;
+  min-width: 0;
 }
 
 .search-label {
@@ -907,13 +906,13 @@ body {
   transform: translateY(-2px);
 }
 
-/* 状态筛选字段 - 与搜索字段在同一行 */
+/* 状态筛选字段 - 占据整行，单独一行展示 */
 .search-field-status {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1;
-  min-width: 280px;
+  flex-wrap: wrap;
 }
 
 .status-tags {
@@ -942,6 +941,40 @@ body {
   color: white;
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
+}
+
+/* 分类切换标签（全部/连载中/已完结） */
+.category-tabs {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+}
+
+.category-tab {
+  padding: 8px 20px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  border-radius: var(--radius-full, 9999px);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.category-tab:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.category-tab.active {
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: var(--shadow-md);
 }
 
 /* 隐藏旧的search-status */
@@ -975,7 +1008,7 @@ body {
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-md);
-  padding: var(--spacing-xl);
+  padding: var(--spacing-lg);
   transition: var(--transition);
 }
 
@@ -986,8 +1019,8 @@ body {
 /* 漫画组样式 - 自动适应列数（根据视口宽度自动摆放） */
 .manga-group {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--spacing-lg);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
   margin-bottom: var(--spacing-xl);
 }
 
@@ -1069,6 +1102,65 @@ body {
   transform: scale(1.05);
   box-shadow: var(--shadow-lg);
 }
+
+/* 状态徽章颜色变化 */
+.manga-status-badge.status-in-progress { background-color: var(--primary-color); }
+.manga-status-badge.status-completed { background-color: var(--success-color); }
+.manga-status-badge.status-paused { background-color: var(--warning-color); }
+
+/* 封面日期角标 */
+.manga-date-badge {
+  position: absolute;
+  bottom: var(--spacing-sm);
+  right: var(--spacing-sm);
+  background-color: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: var(--radius-full, 9999px);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  z-index: 1;
+}
+
+.manga-artist {
+  margin-left: 6px;
+}
+
+/* 卡片底部信息（状态 + 长短篇） */
+.manga-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: var(--spacing-sm);
+  font-size: 13px;
+}
+
+.manga-status {
+  font-weight: 600;
+}
+
+.manga-status.status-in-progress { color: var(--primary-color); }
+.manga-status.status-completed { color: var(--success-color); }
+.manga-status.status-paused { color: var(--warning-color); }
+
+/* 五级流水线阶段徽章 */
+.wf-stage {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-full, 9999px);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wf-translation { background: var(--primary-light); color: var(--primary-dark); }
+.wf-typesetting { background: var(--warning-light); color: #92400e; }
+.wf-supervision { background: var(--accent-light); color: #be185d; }
+.wf-admin_review { background: #ede9fe; color: #6d28d9; }
+.wf-approved { background: var(--success-light); color: #065f46; }
+.wf-rejected { background: var(--error-light); color: #b91c1c; }
 
 /* 漫画信息样式 */
 .manga-info {
@@ -1591,11 +1683,35 @@ body {
   }
 }
 
-/* 大屏设备响应式设计 */
-@media (min-width: 1025px) {
-  /* 大屏设备 - 自动 4-6 列（超宽屏自动更多列） */
+/* 常规桌面响应式设计 */
+@media (min-width: 1025px) and (max-width: 1440px) {
+  /* 常规桌面 - 4 列 */
   .manga-group {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+}
+
+/* 宽屏设备响应式设计 */
+@media (min-width: 1441px) and (max-width: 1919px) {
+  /* 宽屏 - 5 列（充分利用横向空间） */
+  .manga-group {
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+}
+
+/* 超宽屏设备响应式设计 */
+@media (min-width: 1920px) {
+  /* 超宽屏 - 放大容器 + 6 列（双类选择器覆盖 L1633 的 .container） */
+  .container.container {
+    max-width: 1600px;
+  }
+
+  .manga-group {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 24px;
     margin-bottom: 32px;
   }
@@ -1607,9 +1723,10 @@ code {
 }
 
 .container {
-  max-width: 1400px;
+  max-width: 1680px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 clamp(16px, 3vw, 40px);
+  width: 100%;
 }
 
 .auth-container {
@@ -1726,7 +1843,7 @@ code {
 .carousel-slide {
   min-width: 100%;
   position: relative;
-  aspect-ratio: 3/1;
+  aspect-ratio: 21/9;
 }
 
 .carousel-error-overlay {
@@ -1899,6 +2016,22 @@ code {
 
 .login-input::placeholder {
   color: var(--text-quaternary);
+}
+
+/* 登录表单字段校验错误 */
+.login-input.error {
+  border-color: var(--error-color);
+}
+
+.login-input.error:focus {
+  border-color: var(--error-color);
+  box-shadow: 0 0 0 3px var(--error-light);
+}
+
+.login-error {
+  font-size: 12px;
+  color: var(--error-color);
+  margin-top: 2px;
 }
 
 .login-password-wrapper {

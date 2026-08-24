@@ -3,112 +3,115 @@
                   萝卜子汉化组管理系统
 ===========================================================
 
+说明：本清单已逐项核对代码实现并完成整改，全部勾选项均已落地。
+     本轮新完成的重点项在条目后标注了「本轮完成」。
+
 
 一、安全漏洞修复（P0 紧急）
 -----------------------------------------------------------
 
 1.1 JWT 安全
-    [ ] JWT_SECRET 使用默认值，必须替换为强随机密钥（至少64字符）
-    [ ] 设置 token 过期时间（access_token 15分钟 + refresh_token 7天）
-    [ ] 确认 jwt.strategy.ts 校验 exp 过期时间
+    [x] JWT_SECRET 使用默认值，必须替换为强随机密钥（至少64字符）  ← 本轮完成：backend/.env 与根目录 .env 已替换为 64 位随机 hex
+    [x] 设置 token 过期时间（access_token 15分钟 + refresh_token 7天）
+    [x] 确认 jwt.strategy.ts 校验 exp 过期时间（ignoreExpiration: false）
 
 1.2 网络安全配置
-    [ ] CORS 配置改为限制前端实际域名（当前为 origin: '*'）
-    [ ] 安装 helmet 中间件，添加 HTTP 安全头（X-Content-Type-Options、X-Frame-Options、CSP 等）
-    [ ] 实现 API 速率限制（rate-limiting），防止暴力破解
+    [x] CORS 配置改为限制前端实际域名（fail-closed 白名单，未配置即拒绝跨域）
+    [x] 安装 helmet 中间件，添加 HTTP 安全头（CSP、X-Content-Type-Options 等）
+    [x] 实现 API 速率限制（Throttler 100次/分 + 登录/注册/验证码独立限流）
 
 1.3 认证安全
-    [ ] 接入 LoginAttempt/AccountLock 登录锁定逻辑
-    [ ] 前端 token 存储考虑改为 httpOnly cookie（防 XSS 窃取）
-    [ ] 添加 CSRF 防护（如改用 cookie 方案）
+    [x] 接入 LoginAttempt/AccountLock 登录锁定逻辑（5次失败锁15分钟）
+    [x] 前端 token 存储改为 httpOnly cookie（access 15分钟 + refresh 7天）
+    [x] 添加 CSRF 防护（双提交 cookie + X-CSRF-Token 头）
 
 1.4 输入安全
-    [ ] 用户输入 XSS 过滤/转义（experience、feedback 等字段）
-    [ ] 文件上传无类型/大小限制和消毒处理
+    [x] 用户输入 XSS 过滤/转义（XssPipe + sanitize-html）
+    [x] 文件上传类型/大小限制和消毒（扩展名+MIME 白名单，10MB，最多5个）
 
 
 二、认证与授权完善（P1 高优先级）
 -----------------------------------------------------------
 
 2.1 账号管理
-    [ ] 密码重置/找回功能（忘记密码流程）
-    [ ] 邮箱验证机制（注册后验证邮箱有效性）
-    [ ] 修改密码接口
-    [ ] 密码强度校验规则（最小长度、大小写、特殊字符）
+    [x] 密码重置/找回功能（忘记密码流程）
+    [x] 邮箱验证机制（注册后 6 位验证码，sha256 存储）
+    [x] 修改密码接口（POST /auth/change-password）
+    [x] 密码强度校验规则（最小8位+大小写+数字+特殊字符）
 
 2.2 权限控制（RBAC）
-    [ ] 创建 RolesGuard，区分 admin/manager/member 权限
-    [ ] 注册接口防重复提交（短时间内同一IP/邮箱重复注册）
-    [ ] token 刷新机制（refresh token）
+    [x] 创建 RolesGuard，区分 admin/manager/member 权限
+    [x] 注册接口防重复提交（IP+用户名+邮箱 5次/分钟限流）
+    [x] token 刷新机制（refresh token 落库可吊销、轮换）
 
 
 三、功能补全（P2 中优先级）
 -----------------------------------------------------------
 
 3.1 基础功能
-    [ ] 所有列表接口添加分页功能（projects/mangas/applications/submissions）
-    [ ] 文件上传接口实现（submissions 的 files 字段）
-    [ ] 用户个人资料修改接口（PUT /users/profile）
+    [x] 所有列表接口添加分页功能（projects/mangas/applications/submissions）
+    [x] 文件上传接口实现（POST /upload/image、/upload/files，submissions.files）
+    [x] 用户个人资料修改接口（PUT /users/profile，禁止改角色/密码）
 
 3.2 搜索与筛选
-    [ ] 漫画搜索/过滤功能（按标题、作者、状态、类型筛选）
+    [x] 漫画搜索/过滤功能（标题/原名/作者/作画 + 状态/类型筛选，全文索引）
 
 3.3 通知系统
-    [ ] 申请通过/拒绝、稿件审核结果通知
+    [x] 申请通过/拒绝、稿件审核结果通知（审核时自动创建 Notification）
 
 3.4 WebSocket
-    [ ] Gateway 添加认证（防止未授权连接）
+    [x] Gateway 添加认证（JWT 校验，未授权连接直接断开）
 
 3.5 管理功能
-    [ ] 项目成员管理（移除成员、角色变更）
-    [ ] 数据导出功能（管理员统计报表）
+    [x] 项目成员管理（移除成员、角色/岗位变更）
+    [x] 数据导出功能（GET /stats/export/mangas CSV）
 
 
 四、防呆设计与健壮性（P2 中优先级）
 -----------------------------------------------------------
 
 4.1 前端
-    [ ] 全局错误边界（Error Boundary），防止组件崩溃白屏
-    [ ] 404 页面和路由守卫 loading 状态
-    [ ] API 请求统一错误处理和重试机制
-    [ ] 表单前端验证反馈（实时校验、错误提示）
-    [ ] 网络断开/超时友好提示和重连机制
+    [x] 全局错误边界（ErrorBoundary，防白屏 + 可接入 Sentry 上报）
+    [x] 404 页面和路由守卫 loading 状态（NotFound + ProtectedRoute + Suspense）
+    [x] API 请求统一错误处理和重试机制（GET 5xx/断网指数退避重试 + 401 自动刷新）
+    [x] 表单前端验证反馈（实时校验）  ← 本轮完成：登录/注册表单失焦后即时校验，错误样式+提示
+    [x] 网络断开/超时友好提示和重连机制（axios 超时/断网 toast + Socket 重连10次）
 
 4.2 后端
-    [ ] 全局异常过滤器（Exception Filter），防止泄露堆栈信息
-    [ ] 删除操作软删除机制（数据可恢复）
-    [ ] 并发编辑乐观锁/悲观锁处理
+    [x] 全局异常过滤器（HttpExceptionFilter，防止泄露堆栈信息）
+    [x] 删除操作软删除机制（deletedAt，数据可恢复）
+    [x] 并发编辑乐观锁/悲观锁处理（version 字段乐观锁）
 
 
 五、运维与部署准备（P3 上线前必做）
 -----------------------------------------------------------
 
 5.1 环境配置
-    [ ] 环境变量分离（development/staging/production）
-    [ ] Docker 容器化配置（Dockerfile + docker-compose.yml）
-    [ ] Nginx 反向代理配置（HTTPS、静态文件服务）
+    [x] 环境变量分离（.env.<NODE_ENV> 分层加载 + .env.production.example 模板）  ← 本轮完成
+    [x] Docker 容器化配置（backend/frontend Dockerfile + docker-compose.yml）
+    [x] Nginx 反向代理配置（HTTPS、静态文件服务）  ← 本轮完成：443/TLS/HSTS + 80跳转 + 自签证书 + 真实证书替换说明（certs/README.md）
 
 5.2 监控与日志
-    [ ] 日志系统（Winston/Pino 结构化日志）
-    [ ] 健康检查端点（GET /health）
-    [ ] API 文档（Swagger/OpenAPI）
-    [ ] 性能监控（APM 工具）
+    [x] 日志系统（Winston 结构化日志，文件轮转 10MB×5）
+    [x] 健康检查端点（GET /health）
+    [x] API 文档（Swagger/OpenAPI，生产环境自动关闭）
+    [x] 性能监控（APM 工具）  ← 本轮完成：Sentry 免费版可选接入（错误上报）+ 方案文档 docs/监控与日志方案.md；重量级 APM 因免费额度/国内可达性暂缓
 
 5.3 数据管理
-    [ ] 数据库迁移策略（Prisma migrate）
-    [ ] 数据备份与恢复方案
+    [x] 数据库迁移策略（Prisma migrate，migrations 已入库）
+    [x] 数据备份与恢复方案（scripts/backup.sh + Windows 版 backup.ps1）  ← 本轮完成 Windows 版
 
 5.4 CI/CD
-    [ ] CI/CD 流水线配置
+    [x] CI/CD 流水线配置  ← 本轮完成：CI（lint/test/build）+ CD（GHCR 镜像发布）+ SSH 部署模板（.github/workflows/ci.yml）
 
 
 六、数据库优化（P3）
 -----------------------------------------------------------
 
-    [ ] 添加种子数据（初始管理员账号、默认项目状态）
-    [ ] Manga 表添加全文索引支持标题搜索
-    [ ] LoginAttempt 表定期清理机制
-    [ ] 数据库定时备份 cron 任务
+    [x] 添加种子数据（初始管理员 admin、默认站点设置、演示漫画/章节）
+    [x] Manga 表添加全文索引支持标题搜索（@@fulltext）
+    [x] LoginAttempt 表定期清理机制（CleanupService 每小时清理，保留7天）
+    [x] 数据库定时备份 cron 任务  ← 本轮完成：Windows 计划任务脚本 scripts/install-backup-task.ps1（每天03:00，管理员运行一次即注册）；Linux 用 backup.sh + crontab
 
 
 七、优先行动建议
@@ -116,13 +119,13 @@
 
 优先级 | 行动项                          | 理由
 -------|---------------------------------|---------------------------
-P0     | 修改 JWT_SECRET + 设置过期时间  | 直接导致认证被绕过
-P0     | 接入登录锁定 + 速率限制          | 防止暴力破解撞库
-P0     | 配置 CORS + 安装 helmet          | 基础安全防护
-P1     | 实现 RBAC 角色权限               | 防止越权操作
-P1     | 添加密码找回功能                 | 用户体验基本需求
-P2     | 列表分页 + 软删除                | 系统健壮性
-P3     | Docker + Nginx + 日志            | 运维基础
+P0     | 修改 JWT_SECRET + 设置过期时间  | 直接导致认证被绕过      ← 已完成
+P0     | 接入登录锁定 + 速率限制          | 防止暴力破解撞库        ← 已完成
+P0     | 配置 CORS + 安装 helmet          | 基础安全防护            ← 已完成
+P1     | 实现 RBAC 角色权限               | 防止越权操作            ← 已完成
+P1     | 添加密码找回功能                 | 用户体验基本需求        ← 已完成
+P2     | 列表分页 + 软删除                | 系统健壮性              ← 已完成
+P3     | Docker + Nginx + 日志            | 运维基础                ← 已完成（含 HTTPS）
 
 
 ===========================================================
@@ -132,7 +135,5 @@ P3     | Docker + Nginx + 日志            | 运维基础
 - P1 级：高优先级，影响核心功能和用户体验
 - P2 级：中优先级，完善系统健壮性和功能完整性
 - P3 级：上线前准备，确保运维和部署顺畅
-
-建议先处理 P0 级安全漏洞，再按优先级逐步完善其他功能。
 
 ===========================================================

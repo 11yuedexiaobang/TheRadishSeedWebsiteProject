@@ -102,27 +102,21 @@ const MangaSearch: React.FC<MangaSearchProps> = ({ onSearch, onStatusFilter }) =
           <div className="status-tags">
             <span 
               className="status-tag"
-              onClick={() => handleStatusTagClick('已翻译')}
+              onClick={() => handleStatusTagClick('')}
             >
-              已翻译
+              全部
             </span>
             <span 
               className="status-tag"
-              onClick={() => handleStatusTagClick('已校对')}
+              onClick={() => handleStatusTagClick('ongoing')}
             >
-              已校对
+              连载中
             </span>
             <span 
               className="status-tag"
-              onClick={() => handleStatusTagClick('已嵌字')}
+              onClick={() => handleStatusTagClick('completed')}
             >
-              已嵌字
-            </span>
-            <span 
-              className="status-tag"
-              onClick={() => handleStatusTagClick('已发布')}
-            >
-              已发布
+              已完结
             </span>
           </div>
         </div>

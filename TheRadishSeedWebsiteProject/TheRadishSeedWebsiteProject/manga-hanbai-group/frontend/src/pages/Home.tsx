@@ -6,6 +6,13 @@ import MangaList from '../components/MangaList.tsx';
 import Pagination from '../components/Pagination.tsx';
 import { getMangas, Manga } from '../api/manga';
 
+// 分类筛选（与后端 manga.status 对应）
+const CATEGORIES = [
+  { key: '', label: '全部' },
+  { key: 'ongoing', label: '连载中' },
+  { key: 'completed', label: '已完结' },
+];
+
 // 后端漫画数据 → 列表卡片字段映射
 const toCard = (m: Manga) => ({
   id: m.id,
@@ -31,13 +38,13 @@ function formatUpdateDate(dateStr?: string): string {
 
 const Home: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [mangaList, setMangaList] = useState<any[]>([]);
   const [filteredMangaList, setFilteredMangaList] = useState<any[]>([]);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(12);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [apiDown, setApiDown] = useState(false);
+  const [category, setCategory] = useState('');
 
   const fetchMangas = useCallback(async (query: string = '', status: string = '') => {
     setIsLoading(true);
@@ -49,7 +56,6 @@ const Home: React.FC = () => {
         status: status || undefined,
       });
       const cards = result.data.map(toCard);
-      setMangaList(cards);
       setFilteredMangaList(cards);
       setTotal(result.total);
       setApiDown(false);
@@ -68,30 +74,23 @@ const Home: React.FC = () => {
     fetchMangas();
   }, [fetchMangas]);
 
-  // 处理搜索（走后端接口）
+  // 搜索（保留当前分类）
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
-    fetchMangas(query);
-  }, [fetchMangas]);
+    fetchMangas(query, category);
+  }, [category, fetchMangas]);
 
-  // 状态标签筛选（对已加载数据前端过滤）
+  // 分类切换（全部/连载中/已完结），走后端真实状态过滤
+  const handleCategoryChange = useCallback((cat: string) => {
+    setCategory(cat);
+    fetchMangas(searchQuery, cat);
+  }, [searchQuery, fetchMangas]);
+
+  // 搜索区状态标签也走同一分类过滤（标签已传 '' / 'ongoing' / 'completed'）
   const handleStatusTagClick = useCallback((status: string) => {
-    setIsLoading(true);
-    setTimeout(() => {
-      if (!status) {
-        setFilteredMangaList(mangaList);
-      } else {
-        const filtered = mangaList.filter((manga) =>
-          [manga.translationStatus, manga.proofreadingStatus, manga.typesettingStatus, manga.publishingStatus].includes(status),
-        );
-        setFilteredMangaList(filtered);
-      }
-      setIsLoading(false);
-      setCurrentPage(1);
-    }, 300);
-  }, [mangaList]);
+    handleCategoryChange(status);
+  }, [handleCategoryChange]);
 
-  // 处理每页显示数量变化
   const handleItemsPerPageChange = (newItemsPerPage: number) => {
     setItemsPerPage(newItemsPerPage);
     setCurrentPage(1);
@@ -119,10 +118,7 @@ const Home: React.FC = () => {
       <div className="empty-icon">🔍</div>
       <h3>没有找到匹配的漫画</h3>
       <p>{apiDown ? '后端服务未连接，请确认后端已启动。' : '尝试使用不同的关键词或状态标签进行搜索'}</p>
-      <button
-        className="empty-reset-btn"
-        onClick={() => handleSearch('')}
-      >
+      <button className="empty-reset-btn" onClick={() => handleSearch('')}>
         重置搜索
       </button>
     </div>
@@ -133,9 +129,7 @@ const Home: React.FC = () => {
     return (
       <div className="search-info">
         <p>
-          {total > 0
-            ? `找到 ${total} 个匹配的漫画`
-            : '没有找到匹配的漫画'}
+          {total > 0 ? `找到 ${total} 个匹配的漫画` : '没有找到匹配的漫画'}
         </p>
       </div>
     );
@@ -145,8 +139,23 @@ const Home: React.FC = () => {
     <div className="app-container">
       <Navbar />
       <div className="container">
+        {/* 通栏大 Banner（轮播图） */}
         <Carousel />
 
+        {/* 分类切换标签 */}
+        <div className="category-tabs">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.key}
+              className={`category-tab ${category === c.key ? 'active' : ''}`}
+              onClick={() => handleCategoryChange(c.key)}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
+        {/* 搜索区 */}
         <MangaSearch onSearch={handleSearch} onStatusFilter={handleStatusTagClick} />
 
         {apiDown && (

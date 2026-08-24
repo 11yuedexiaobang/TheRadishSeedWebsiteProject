@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import { reportError } from '../services/sentry';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -21,6 +22,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('页面渲染出错:', error, errorInfo);
+    // 若已启用 Sentry（VITE_SENTRY_DSN），自动上报错误
+    reportError(error, { componentStack: errorInfo.componentStack });
   }
 
   handleReset = () => {

@@ -10,23 +10,58 @@ interface LoginModalProps {
   onForgotPassword?: () => void;
 }
 
-const LoginModal: React.FC<LoginModalProps> = ({ 
-  isOpen, 
+type FieldName = 'username' | 'password';
+
+const LoginModal: React.FC<LoginModalProps> = ({
+  isOpen,
   onClose,
   onSwitchToRegister,
-  onForgotPassword
+  onForgotPassword,
 }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  
+  // 实时校验：字段失焦（touched）后，输入即实时校验并提示
+  const [touched, setTouched] = useState<Record<FieldName, boolean>>({ username: false, password: false });
+  const [fieldErrors, setFieldErrors] = useState<Record<FieldName, string>>({ username: '', password: '' });
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const validateField = (name: FieldName, value: string): string => {
+    if (name === 'username' && !value.trim()) return '请输入用户名或邮箱';
+    if (name === 'password' && !value) return '请输入密码';
+    return '';
+  };
+
+  const getValue = (name: FieldName): string => (name === 'username' ? username : password);
+
+  const handleFieldChange = (name: FieldName, value: string) => {
+    if (name === 'username') setUsername(value);
+    else setPassword(value);
+    // 已失焦过的字段：输入时实时校验
+    if (touched[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+    }
+  };
+
+  const handleFieldBlur = (name: FieldName) => {
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    setFieldErrors((prev) => ({ ...prev, [name]: validateField(name, getValue(name)) }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const newErrors = {
+      username: validateField('username', username),
+      password: validateField('password', password),
+    };
+    setFieldErrors(newErrors);
+    setTouched({ username: true, password: true });
+    if (newErrors.username || newErrors.password) return;
+
     setError('');
     setIsLoading(true);
 
@@ -71,12 +106,14 @@ const LoginModal: React.FC<LoginModalProps> = ({
     setError('');
     setUsername('');
     setPassword('');
+    setTouched({ username: false, password: false });
+    setFieldErrors({ username: '', password: '' });
     onClose();
   };
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="登录">
-      <form className="login-form" onSubmit={handleSubmit}>
+      <form className="login-form" onSubmit={handleSubmit} noValidate>
         {error && (
           <div className="login-error-message">
             {error}
@@ -90,14 +127,18 @@ const LoginModal: React.FC<LoginModalProps> = ({
           <input
             id="login-username"
             type="text"
-            className="login-input"
+            className={`login-input ${fieldErrors.username ? 'error' : ''}`}
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(e) => handleFieldChange('username', e.target.value)}
+            onBlur={() => handleFieldBlur('username')}
             placeholder="请输入用户名或邮箱"
             autoComplete="username"
             disabled={isLoading}
             required
           />
+          {fieldErrors.username && (
+            <div className="login-error">{fieldErrors.username}</div>
+          )}
         </div>
 
         <div className="login-form-group">
@@ -108,9 +149,10 @@ const LoginModal: React.FC<LoginModalProps> = ({
             <input
               id="login-password"
               type={showPassword ? 'text' : 'password'}
-              className="login-input login-password-input"
+              className={`login-input login-password-input ${fieldErrors.password ? 'error' : ''}`}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => handleFieldChange('password', e.target.value)}
+              onBlur={() => handleFieldBlur('password')}
               placeholder="请输入密码"
               autoComplete="current-password"
               disabled={isLoading}
@@ -126,6 +168,9 @@ const LoginModal: React.FC<LoginModalProps> = ({
               {showPassword ? '🙈' : '👁️'}
             </button>
           </div>
+          {fieldErrors.password && (
+            <div className="login-error">{fieldErrors.password}</div>
+          )}
         </div>
 
         <div className="login-options">
@@ -139,8 +184,8 @@ const LoginModal: React.FC<LoginModalProps> = ({
           </button>
         </div>
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           className="login-submit-button"
           disabled={isLoading}
         >

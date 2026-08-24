@@ -664,9 +664,5 @@ body {
   }
 }
 
-/* 超宽屏（>1600px）：进一步放大可用空间 */
-@media (min-width: 1601px) {
-  .manga-group {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
-}
+
+

@@ -154,7 +154,10 @@ model Submission {
   chapter     Int
   content     String?  @db.Text
   files       Json
-  status      String   @default("pending")
+  // 五级流水线状态：translation(待校对) → typesetting(待嵌字) → supervision(待监修) → admin_review(待管理员终审) → approved/rejected
+  status      String   @default("translation")
+  // 流程历史：[{stage, label, action, actorId, actorName, feedback, at}]，管理员可查看全流程
+  stageHistory Json?
   feedback    String?  @db.Text
   deletedAt   DateTime?
   version     Int      @default(0)

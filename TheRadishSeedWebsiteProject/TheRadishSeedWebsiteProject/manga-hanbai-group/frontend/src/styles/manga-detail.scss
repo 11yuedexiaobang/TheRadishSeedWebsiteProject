@@ -258,6 +258,52 @@
 }
 
 // 简介区域
+// 双列字段表格（参考：封面右侧信息区）
+.manga-info-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-top: var(--spacing-md);
+}
+
+.manga-info-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border-color);
+  &:last-child {
+    border-bottom: none;
+  }
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.manga-info-cell {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  &:nth-child(odd) {
+    background-color: var(--bg-tertiary);
+  }
+  &:not(:last-child) {
+    border-right: 1px solid var(--border-color);
+  }
+  @media (max-width: 768px) {
+    border-right: none !important;
+  }
+}
+
+.manga-info-cell-full {
+  grid-column: 1 / -1;
+}
+
+.manga-info-cell .manga-info-label {
+  min-width: 70px;
+}
+
 .manga-synopsis {
   margin-top: var(--md-spacing-md);
   padding-top: var(--md-spacing-md);

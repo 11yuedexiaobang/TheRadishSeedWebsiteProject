@@ -22,3 +22,7 @@ logs/
 Thumbs.db
 
 *.err
+
+# ===== 补充：会话期间新增 =====
+.npm-cache/
+*.tsbuildinfo

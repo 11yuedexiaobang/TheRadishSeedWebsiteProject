@@ -29,6 +29,8 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // 实时校验：字段失焦（touched）后，输入即实时校验并提示
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [successMessage, setSuccessMessage] = useState('');
   const [resendCountdown, setResendCountdown] = useState(0);
 
@@ -82,6 +84,31 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
+  // 验证单个字段（用于 blur / 实时校验）
+  const validateField = (name: string, value: string): string => {
+    if (name === 'username') {
+      if (!value.trim()) return '请输入用户名';
+      if (value.trim().length < 3) return '用户名至少 3 个字符';
+      return '';
+    }
+    if (name === 'email') {
+      if (!value.trim()) return '请输入邮箱';
+      if (!validateEmail(value.trim())) return '请输入有效的邮箱地址';
+      return '';
+    }
+    if (name === 'password') {
+      if (!value) return '请输入密码';
+      if (!validatePassword(value)) return '密码至少8位，包含大小写字母、数字和特殊符号';
+      return '';
+    }
+    if (name === 'confirmPassword') {
+      if (!value) return '请确认密码';
+      if (value !== formData.password) return '两次输入的密码不一致';
+      return '';
+    }
+    return '';
+  };
+
   // 处理输入变化
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -90,12 +117,22 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
       [name]: value
     }));
 
-    if (errors[name]) {
+    // 已失焦过的字段：输入时实时校验
+    if (touched[name]) {
       setErrors(prev => ({
         ...prev,
-        [name]: ''
+        [name]: validateField(name, value)
       }));
     }
+  };
+
+  // 失焦时标记 touched 并校验
+  const handleFieldBlur = (name: keyof typeof formData) => {
+    setTouched(prev => ({ ...prev, [name]: true }));
+    setErrors(prev => ({
+      ...prev,
+      [name]: validateField(name, formData[name] || '')
+    }));
   };
 
   // Step 1: 提交注册，后端发送验证码
@@ -199,6 +236,7 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
     });
     setCode('');
     setErrors({});
+    setTouched({});
     setSuccessMessage('');
     setResendCountdown(0);
     onClose();
@@ -209,7 +247,7 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title={modalTitle}>
       {step === 'form' && (
-        <form className="register-form" onSubmit={handleSubmit}>
+        <form className="register-form" onSubmit={handleSubmit} noValidate>
           {errors.general && (
             <div className="register-error-message">
               {errors.general}
@@ -227,6 +265,7 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
               className={`register-input ${errors.username ? 'error' : ''}`}
               value={formData.username}
               onChange={handleInputChange}
+              onBlur={() => handleFieldBlur('username')}
               placeholder="请输入用户名"
               autoComplete="username"
               disabled={isLoading}
@@ -248,6 +287,7 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
               className={`register-input ${errors.email ? 'error' : ''}`}
               value={formData.email}
               onChange={handleInputChange}
+              onBlur={() => handleFieldBlur('email')}
               placeholder="请输入邮箱地址"
               autoComplete="email"
               disabled={isLoading}
@@ -270,6 +310,7 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
                 className={`register-input register-password-input ${errors.password ? 'error' : ''}`}
                 value={formData.password}
                 onChange={handleInputChange}
+                onBlur={() => handleFieldBlur('password')}
                 placeholder="请输入密码"
                 autoComplete="new-password"
                 disabled={isLoading}
@@ -302,6 +343,7 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
                 className={`register-input register-password-input ${errors.confirmPassword ? 'error' : ''}`}
                 value={formData.confirmPassword}
                 onChange={handleInputChange}
+                onBlur={() => handleFieldBlur('confirmPassword')}
                 placeholder="请再次输入密码"
                 autoComplete="new-password"
                 disabled={isLoading}

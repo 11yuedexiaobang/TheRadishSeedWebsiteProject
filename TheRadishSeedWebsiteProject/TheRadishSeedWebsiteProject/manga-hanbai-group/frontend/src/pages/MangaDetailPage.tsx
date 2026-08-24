@@ -54,6 +54,14 @@ function formatDate(dateStr?: string): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// 状态 → 中文标签
+function statusLabel(status: string): string {
+  if (status === 'ongoing') return '连载中';
+  if (status === 'completed') return '已完结';
+  if (status === 'paused') return '暂停';
+  return status || '';
+}
+
 // 空状态图标组件
 const EmptyIcon: React.FC = () => (
   <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -289,35 +297,67 @@ const MangaDetailPage: React.FC = () => {
             <h1 className="manga-title">{mangaDetail.title}</h1>
             <p className="manga-original-title">{mangaDetail.originalTitle}</p>
 
-            <div className="manga-info-list">
-              <div className="manga-info-item">
-                <span className="manga-info-label">作者:</span>
-                <span className="manga-info-value highlight">{mangaDetail.author}</span>
+            <div className="manga-info-table">
+              <div className="manga-info-row">
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">漫画译名</span>
+                  <span className="manga-info-value highlight">{mangaDetail.title}</span>
+                </div>
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">漫画原名</span>
+                  <span className="manga-info-value">{mangaDetail.originalTitle}</span>
+                </div>
               </div>
-              <div className="manga-info-item">
-                <span className="manga-info-label">漫画杂志:</span>
-                <span className="manga-info-value">{mangaDetail.magazine}</span>
+              <div className="manga-info-row">
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">原作</span>
+                  <span className="manga-info-value">{mangaDetail.author}</span>
+                </div>
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">作画</span>
+                  <span className="manga-info-value">{mangaDetail.artist}</span>
+                </div>
               </div>
-              <div className="manga-info-item">
-                <span className="manga-info-label">长篇短篇:</span>
-                <span className="manga-info-value success">{mangaDetail.length}</span>
+              <div className="manga-info-row">
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">漫画状态</span>
+                  <span className="manga-info-value highlight">{statusLabel(mangaDetail.status)}</span>
+                </div>
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">长篇短篇</span>
+                  <span className="manga-info-value success">{mangaDetail.length}</span>
+                </div>
               </div>
-              <div className="manga-info-item">
-                <span className="manga-info-label">连载状态:</span>
-                <span className="manga-info-value success">{mangaDetail.status}</span>
+              <div className="manga-info-row">
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">漫画杂志</span>
+                  <span className="manga-info-value">{mangaDetail.magazine}</span>
+                </div>
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">连载状况</span>
+                  <span className="manga-info-value success">{statusLabel(mangaDetail.status)}</span>
+                </div>
               </div>
-              <div className="manga-info-item">
-                <span className="manga-info-label">创立时间:</span>
-                <span className="manga-info-value">{mangaDetail.createdAt}</span>
+              <div className="manga-info-row">
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">创建时间</span>
+                  <span className="manga-info-value">{formatDate(mangaDetail.createdAt)}</span>
+                </div>
+                <div className="manga-info-cell">
+                  <span className="manga-info-label">最近更新</span>
+                  <span className="manga-info-value">{formatDate(mangaDetail.updatedAt)}</span>
+                </div>
               </div>
-              <div className="manga-info-item">
-                <span className="manga-info-label">最近更新:</span>
-                <span className="manga-info-value">{mangaDetail.updatedAt}</span>
-              </div>
-              <div className="manga-info-item">
-                <span className="manga-info-label">原著网址:</span>
-                <span className="manga-info-value">{mangaDetail.originalUrl}</span>
-              </div>
+              {mangaDetail.originalUrl && (
+                <div className="manga-info-row">
+                  <div className="manga-info-cell manga-info-cell-full">
+                    <span className="manga-info-label">原著网址</span>
+                    <a className="manga-info-value link" href={mangaDetail.originalUrl} target="_blank" rel="noopener noreferrer">
+                      {mangaDetail.originalUrl}
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="manga-synopsis">

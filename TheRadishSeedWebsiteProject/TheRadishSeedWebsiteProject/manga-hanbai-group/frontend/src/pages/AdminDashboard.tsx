@@ -4,10 +4,11 @@ import { useAuth } from '../contexts/AuthContext';
 import InviteCodeGenerator from '../components/InviteCodeGenerator';
 import CarouselManager from '../components/CarouselManager';
 import AddMangaModal from '../components/AddMangaModal';
+import EditMangaModal from '../components/EditMangaModal';
 import { getMangas, deleteManga, Manga } from '../api/manga';
 import { getUsers, AdminUser } from '../api/user';
 import { getApplications, updateApplication, Application } from '../api/application';
-import { getSubmissions, updateSubmission, Submission } from '../api/submission';
+import { getSubmissions, reviewSubmission, SUBMISSION_STAGE_LABEL, Submission } from '../api/submission';
 import { getProjects, Project } from '../api/project';
 import { getPublicSettings, updateSettings } from '../api/settings';
 import { uploadImage } from '../api/upload';
@@ -43,6 +44,8 @@ const AdminDashboard: React.FC = () => {
   const [qrUploading, setQrUploading] = useState(false);
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [addMangaOpen, setAddMangaOpen] = useState(false);
+  const [editManga, setEditManga] = useState<Manga | null>(null);
+  const [expandedSub, setExpandedSub] = useState<string | null>(null);
 
   const loadAll = async () => {
     try {
@@ -100,13 +103,17 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleSubmissionDecision = async (id: string, status: 'approved' | 'rejected') => {
+  const handleSubmissionDecision = async (id: string, approve: boolean) => {
+    let feedback = '';
+    if (!approve) {
+      feedback = window.prompt('请输入驳回反馈（可留空）') || '';
+    }
     try {
-      await updateSubmission(id, { status });
-      toast.success(status === 'approved' ? '稿件已通过' : '稿件已拒绝');
+      await reviewSubmission(id, { approve, feedback });
+      toast.success(approve ? '已通过，稿件进入下一阶段' : '已驳回');
       loadAll();
-    } catch {
-      toast.error('操作失败');
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || '操作失败');
     }
   };
 
@@ -122,7 +129,7 @@ const AdminDashboard: React.FC = () => {
   ];
 
   const pendingApplications = applications.filter((a) => a.status === 'pending');
-  const pendingSubmissions = submissions.filter((s) => s.status === 'pending');
+  const pendingSubmissions = submissions.filter((s) => s.status !== 'approved' && s.status !== 'rejected');
 
   const renderOverview = () => (
     <div className="admin-overview">
@@ -220,6 +227,7 @@ const AdminDashboard: React.FC = () => {
                 <td>
                   <div className="admin-table-actions">
                     <button className="admin-action-btn edit" onClick={() => navigate(`/manga/${manga.id}`)}>查看</button>
+                    <button className="admin-action-btn edit" onClick={() => setEditManga(manga)}>编辑</button>
                     <button className="admin-action-btn delete" onClick={() => handleDeleteManga(manga.id)}>删除</button>
                   </div>
                 </td>
@@ -324,7 +332,7 @@ const AdminDashboard: React.FC = () => {
   const renderSubmissions = () => (
     <div className="admin-table-section">
       <div className="admin-table-header">
-        <h3>稿件审核</h3>
+        <h3>稿件审核（翻译 → 校对 → 嵌字 → 监修 → 管理员终审）</h3>
       </div>
       <div className="admin-table-container">
         <table className="admin-table">
@@ -334,36 +342,70 @@ const AdminDashboard: React.FC = () => {
               <th>项目</th>
               <th>类型</th>
               <th>章节</th>
-              <th>状态</th>
+              <th>阶段</th>
+              <th>文件</th>
+              <th>流程</th>
               <th>操作</th>
             </tr>
           </thead>
           <tbody>
             {submissions.map((sub) => (
-              <tr key={sub.id}>
-                <td>{sub.user?.username || '-'}</td>
-                <td>{sub.project?.name || '-'}</td>
-                <td>{SUBMISSION_TYPE_LABEL[sub.type] || sub.type}</td>
-                <td>第{sub.chapter}话</td>
-                <td>
-                  <span className={`admin-status-badge ${sub.status === 'pending' ? 'pending' : sub.status === 'approved' ? 'active' : 'rejected'}`}>
-                    {sub.status === 'pending' ? '待审核' : sub.status === 'approved' ? '已通过' : '已拒绝'}
-                  </span>
-                </td>
-                <td>
-                  <div className="admin-table-actions">
-                    {sub.status === 'pending' && (
-                      <>
-                        <button className="admin-action-btn approve" onClick={() => handleSubmissionDecision(sub.id, 'approved')}>通过</button>
-                        <button className="admin-action-btn reject" onClick={() => handleSubmissionDecision(sub.id, 'rejected')}>拒绝</button>
-                      </>
-                    )}
-                  </div>
-                </td>
-              </tr>
+              <React.Fragment key={sub.id}>
+                <tr>
+                  <td>{sub.user?.username || '-'}</td>
+                  <td>{sub.project?.name || '-'}</td>
+                  <td>{SUBMISSION_TYPE_LABEL[sub.type] || sub.type}</td>
+                  <td>第{sub.chapter}话</td>
+                  <td>
+                    <span className={`wf-stage wf-${sub.status}`}>{SUBMISSION_STAGE_LABEL[sub.status] || sub.status}</span>
+                  </td>
+                  <td>
+                    {(sub.files || []).length > 0
+                      ? sub.files.map((f, i) => (
+                          <a key={i} href={f} target="_blank" rel="noopener noreferrer" style={{ marginRight: 6, color: '#1976d2', fontSize: '0.85rem' }}>
+                            文件{i + 1}
+                          </a>
+                        ))
+                      : '-'}
+                  </td>
+                  <td>
+                    <button
+                      className="admin-action-btn edit"
+                      onClick={() => setExpandedSub(expandedSub === sub.id ? null : sub.id)}
+                    >
+                      {expandedSub === sub.id ? '收起' : '流程'}
+                    </button>
+                  </td>
+                  <td>
+                    <div className="admin-table-actions">
+                      {sub.status !== 'approved' && sub.status !== 'rejected' && (
+                        <>
+                          <button className="admin-action-btn approve" onClick={() => handleSubmissionDecision(sub.id, true)}>通过</button>
+                          <button className="admin-action-btn reject" onClick={() => handleSubmissionDecision(sub.id, false)}>驳回</button>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+                {expandedSub === sub.id && (
+                  <tr>
+                    <td colSpan={8} className="empty-cell" style={{ background: '#fafafa', textAlign: 'left' }}>
+                      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', padding: '0.5rem 0' }}>
+                        {(sub.stageHistory || []).map((h, i) => (
+                          <div key={i} style={{ fontSize: '0.8rem', background: '#fff', border: '1px solid #eee', borderRadius: 6, padding: '6px 10px' }}>
+                            <strong>{SUBMISSION_STAGE_LABEL[h.stage] || h.stage}</strong> · {h.action} · {h.actorName || ''}
+                            {h.feedback ? ` · 反馈: ${h.feedback}` : ''}
+                            <div style={{ color: '#999' }}>{new Date(h.at).toLocaleString()}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
             ))}
             {submissions.length === 0 && (
-              <tr><td colSpan={6} className="empty-cell">暂无稿件</td></tr>
+              <tr><td colSpan={8} className="empty-cell">暂无稿件</td></tr>
             )}
           </tbody>
         </table>
@@ -540,6 +582,13 @@ const AdminDashboard: React.FC = () => {
         isOpen={addMangaOpen}
         onClose={() => setAddMangaOpen(false)}
         projects={projects}
+        onSuccess={loadAll}
+      />
+
+      <EditMangaModal
+        isOpen={!!editManga}
+        manga={editManga}
+        onClose={() => setEditManga(null)}
         onSuccess={loadAll}
       />
     </div>

@@ -24,6 +24,8 @@ import { CsrfGuard } from './auth/csrf.guard';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      // 环境变量分层：优先加载 .env.<NODE_ENV>（如 .env.production），回退到 .env（本地开发）
+      envFilePath: [`.env.${process.env.NODE_ENV || 'development'}`, '.env'],
     }),
     ThrottlerModule.forRoot([{
       ttl: 60000,
