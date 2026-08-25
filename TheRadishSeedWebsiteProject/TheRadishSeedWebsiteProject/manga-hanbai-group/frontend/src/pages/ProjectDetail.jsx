@@ -286,8 +286,9 @@ const ProjectDetail = () => {
                   type="number"
                   id="chapter"
                   value={chapter}
-                  onChange={(e) => setChapter(parseInt(e.target.value))}
-                  min="1"
+                  onChange={(e) => setChapter(parseFloat(e.target.value) || 0)}
+                  min="0.1"
+                  step="0.1"
                   required
                 />
               </div>
@@ -355,9 +356,10 @@ const ProjectDetail = () => {
                 <input
                   type="number"
                   id="resubmit-chapter"
-                  min="1"
+                  min="0.1"
+                  step="0.1"
                   value={resubmitChapter}
-                  onChange={(e) => setResubmitChapter(parseInt(e.target.value) || 1)}
+                  onChange={(e) => setResubmitChapter(parseFloat(e.target.value) || 0.1)}
                 />
               </div>
             </div>

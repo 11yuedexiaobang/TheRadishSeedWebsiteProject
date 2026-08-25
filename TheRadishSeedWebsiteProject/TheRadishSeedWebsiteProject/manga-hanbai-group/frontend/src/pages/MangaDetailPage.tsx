@@ -62,6 +62,13 @@ function statusLabel(status: string): string {
   return status || '';
 }
 
+// 章节号显示：支持小数子话（3.0 → 3，3.1 → 3.1，2.5 → 2.5）
+function formatChapterNumber(n: number): string {
+  const v = Number(n);
+  if (Number.isNaN(v)) return String(n);
+  return String(Math.round(v * 100) / 100);
+}
+
 // 空状态图标组件
 const EmptyIcon: React.FC = () => (
   <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -477,9 +484,9 @@ const MangaDetailPage: React.FC = () => {
                   key={chapter.id}
                   className={`chapter-item ${selectedChapter === chapter.chapterNumber ? 'active' : ''}`}
                   onClick={() => setSelectedChapter(chapter.chapterNumber)}
-                  title={`第${chapter.chapterNumber}话`}
+                  title={`第${formatChapterNumber(chapter.chapterNumber)}话`}
                 >
-                  {chapter.chapterNumber}
+                  {formatChapterNumber(chapter.chapterNumber)}
                 </div>
               ))}
             </div>

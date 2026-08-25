@@ -1,8 +1,9 @@
-import { IsString, IsOptional, IsInt, Min, IsDateString } from 'class-validator';
+import { IsString, IsOptional, IsNumber, Min, IsDateString } from 'class-validator';
 
 export class CreateChapterDto {
-  @IsInt()
-  @Min(1)
+  // 支持小数子话：3.1 / 3.2 / 2.5
+  @IsNumber()
+  @Min(0.1)
   chapterNumber: number;
 
   @IsString()
