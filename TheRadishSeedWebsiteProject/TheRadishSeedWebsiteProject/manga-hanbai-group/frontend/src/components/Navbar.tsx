@@ -122,6 +122,13 @@ const Navbar: React.FC = () => {
     return () => window.removeEventListener('openJoinModal', handleOpenJoin);
   }, []);
 
+  // 未登录访问受限页面时，回首页自动弹出登录弹窗
+  useEffect(() => {
+    const handleOpenLogin = () => setIsLoginModalOpen(true);
+    window.addEventListener('openLoginModal', handleOpenLogin);
+    return () => window.removeEventListener('openLoginModal', handleOpenLogin);
+  }, []);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
@@ -219,6 +226,12 @@ const Navbar: React.FC = () => {
     navigate('/profile');
   };
 
+  // 从任意页面回到「我的项目」工作台
+  const handleGoToDashboard = () => {
+    setUserMenuOpen(false);
+    navigate('/dashboard');
+  };
+
   const handleGoToAdmin = () => {
     if (isAuthenticated) {
       navigate('/admin');
@@ -306,6 +319,9 @@ const Navbar: React.FC = () => {
                 </button>
                 {userMenuOpen && (
                   <div className="notification-dropdown user-dropdown">
+                    <button className="notification-dropdown-item" onClick={handleGoToDashboard}>
+                      我的项目（工作台）
+                    </button>
                     <button className="notification-dropdown-item" onClick={handleGoToProfile}>
                       个人资料
                     </button>
@@ -323,6 +339,15 @@ const Navbar: React.FC = () => {
             >
               管理员
             </button>
+            {isAuthenticated && (
+              <button
+                className="navbar-button dashboard-button"
+                onClick={handleGoToDashboard}
+                aria-label="我的项目工作台"
+              >
+                工作台
+              </button>
+            )}
             <button 
               className="navbar-button join-button" 
               onClick={handleJoinButtonClick}

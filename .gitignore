@@ -26,3 +26,6 @@ Thumbs.db
 # ===== 补充：会话期间新增 =====
 .npm-cache/
 *.tsbuildinfo
+
+# 测试账号（含密码，不入库）
+测试账号.txt

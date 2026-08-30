@@ -62,6 +62,12 @@ export const getMangas = async (params: {
   return response.data;
 };
 
+// 我负责的漫画（登录用户所属项目下的漫画）
+export const getMyMangas = async (page: number = 1, limit: number = 100): Promise<Paged<Manga>> => {
+  const response = await api.get('/mangas/mine', { params: { page, limit } });
+  return response.data;
+};
+
 export const getMangaById = async (id: string | number): Promise<Manga> => {
   const response = await api.get(`/mangas/${id}`);
   return response.data;

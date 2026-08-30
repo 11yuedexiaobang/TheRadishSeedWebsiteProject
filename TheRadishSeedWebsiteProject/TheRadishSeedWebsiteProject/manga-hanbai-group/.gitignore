@@ -12,3 +12,4 @@ backend/uploads/
 backend/backups/
 # TLS 证书（私钥不入库，certs/README.md 保留说明）
 certs/*.pem
+# 测试账号（含密码，不入库）

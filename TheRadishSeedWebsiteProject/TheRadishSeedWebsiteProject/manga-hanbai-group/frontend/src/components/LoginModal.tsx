@@ -72,11 +72,8 @@ const LoginModal: React.FC<LoginModalProps> = ({
         setUsername('');
         setPassword('');
         onClose();
-
-        setTimeout(() => {
-          // 管理员进入管理后台，其他角色进入项目列表
-          navigate(result.user?.role === 'admin' ? '/admin' : '/dashboard');
-        }, 100);
+        // 管理员进入管理后台，其他角色进入项目列表；直接跳转避免 setTimeout 竞态
+        navigate(result.user?.role === 'admin' ? '/admin' : '/dashboard');
       } else {
         setError(result.message);
       }

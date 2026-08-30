@@ -33,10 +33,10 @@ async function seedDemoData() {
   const admin = await prisma.user.findUnique({ where: { username: 'admin' } });
   if (!admin) return;
 
-  // 演示项目
+  // 演示项目（标题不含「汉化组」）
   const project = await prisma.project.create({
     data: {
-      name: '女孩们×吸血鬼 汉化组',
+      name: '女孩们×吸血鬼',
       description: '由萝卜子汉化组负责的连载漫画汉化项目',
       managerId: admin.id,
     },

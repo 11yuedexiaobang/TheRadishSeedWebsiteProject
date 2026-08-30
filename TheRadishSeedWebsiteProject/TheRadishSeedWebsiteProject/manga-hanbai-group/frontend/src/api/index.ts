@@ -38,6 +38,11 @@ const processQueue = (error: any, token: string | null = null) => {
 
 api.interceptors.request.use(
   async (config) => {
+    // 写请求（POST/PUT/PATCH/DELETE）前若尚未拿到 CSRF token（如页面加载时后端未就绪），自动补拉一次
+    const method = (config.method || 'get').toLowerCase();
+    if (method !== 'get' && method !== 'head' && method !== 'options' && !csrfToken) {
+      await fetchCsrfToken();
+    }
     if (csrfToken) {
       config.headers['X-CSRF-Token'] = csrfToken;
     }
@@ -118,7 +123,7 @@ api.interceptors.response.use(
             isRefreshing = false;
             processQueue(err);
             if (!originalRequest.url.includes('/auth/profile')) {
-              window.location.href = '/login';
+              window.location.href = '/';
             }
             reject(err);
           });

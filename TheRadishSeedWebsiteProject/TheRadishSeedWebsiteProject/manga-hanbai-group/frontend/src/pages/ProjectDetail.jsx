@@ -7,6 +7,14 @@ import { uploadFiles } from '../api/upload';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from '../services/toast';
 import useSocket from '../hooks/useSocket';
+import Navbar from '../components/Navbar.tsx';
+
+const TYPE_LABEL = {
+  translation: '翻译',
+  proofreading: '校对',
+  typesetting: '排版',
+  cleaning: '修图',
+};
 
 const ProjectDetail = () => {
   const { id } = useParams();
@@ -28,7 +36,7 @@ const ProjectDetail = () => {
   const [resubmitType, setResubmitType] = useState('translation');
   const [resubmitChapter, setResubmitChapter] = useState(1);
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { joinProject, leaveProject, sendMessage, getHistory, messages } = useSocket();
 
   const fetchProject = useCallback(async () => {
@@ -45,7 +53,8 @@ const ProjectDetail = () => {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate('/login');
+      setTimeout(() => window.dispatchEvent(new Event('openLoginModal')), 120);
+      navigate('/');
       return;
     }
 
@@ -57,51 +66,8 @@ const ProjectDetail = () => {
     return () => {
       leaveProject(id);
     };
-  }, [id, navigate, joinProject, leaveProject, getHistory, isAuthenticated, fetchProject, loadSubmissions]);
-
-  const handleApplicationSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await createApplication({
-        projectId: id,
-        skills: skills.split(',').map(s => s.trim()),
-        experience,
-      });
-      setShowApplicationForm(false);
-      alert('申请提交成功！');
-      fetchProject();
-    } catch (error) {
-      console.error('Failed to submit application:', error);
-      alert('申请提交失败，请重试。');
-    }
-  };
-
-  const handleSubmissionSubmit = async (e) => {
-    e.preventDefault();
-    if (selectedFiles.length === 0) {
-      toast.error('请先选择要上传的文件');
-      return;
-    }
-    setUploading(true);
-    try {
-      const uploaded = await uploadFiles(selectedFiles);
-      await createSubmission({
-        projectId: id,
-        type: submissionType,
-        chapter,
-        files: uploaded.map((f) => f.url),
-      });
-      setShowSubmissionForm(false);
-      setSelectedFiles([]);
-      toast.success('稿件提交成功');
-      fetchProject();
-    } catch (error) {
-      console.error('Failed to submit submission:', error);
-      toast.error(error.response?.data?.message || '稿件提交失败，请重试');
-    } finally {
-      setUploading(false);
-    }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, navigate, isAuthenticated, fetchProject]);
 
   const loadSubmissions = useCallback(async () => {
     try {
@@ -169,6 +135,51 @@ const ProjectDetail = () => {
     }
   };
 
+  const handleApplicationSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await createApplication({
+        projectId: id,
+        skills: skills.split(',').map((s) => s.trim()).filter(Boolean),
+        experience,
+      });
+      setShowApplicationForm(false);
+      setSkills('');
+      setExperience('');
+      toast.success('申请提交成功！');
+    } catch (error) {
+      console.error('Failed to submit application:', error);
+      toast.error(error.response?.data?.message || '申请提交失败，请重试');
+    }
+  };
+
+  const handleSubmissionSubmit = async (e) => {
+    e.preventDefault();
+    if (selectedFiles.length === 0) {
+      toast.error('请先选择要上传的文件');
+      return;
+    }
+    setUploading(true);
+    try {
+      const uploaded = await uploadFiles(selectedFiles);
+      await createSubmission({
+        projectId: id,
+        type: submissionType,
+        chapter,
+        files: uploaded.map((f) => f.url),
+      });
+      setShowSubmissionForm(false);
+      setSelectedFiles([]);
+      toast.success('稿件提交成功，已进入「待校对」');
+      loadSubmissions();
+    } catch (error) {
+      console.error('Failed to submit submission:', error);
+      toast.error(error.response?.data?.message || '稿件提交失败，请重试');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const thStyle = { padding: '8px 12px', borderBottom: '1px solid #e5e7eb', fontSize: '0.85rem', color: '#666' };
   const tdStyle = { padding: '8px 12px', borderBottom: '1px solid #f3f4f6' };
   const btnGhost = { padding: '4px 10px', border: '1px solid #ccc', borderRadius: 4, background: '#fff', cursor: 'pointer', fontSize: '0.85rem' };
@@ -176,345 +187,277 @@ const ProjectDetail = () => {
   const btnRed = { padding: '4px 10px', border: 'none', borderRadius: 4, background: '#ef4444', color: '#fff', cursor: 'pointer', fontSize: '0.85rem' };
 
   if (loading) {
-    return <div>加载中...</div>;
+    return (
+      <div className="dash-page">
+        <Navbar />
+        <div className="dash-loading"><div className="loading-spinner"></div><p>加载中...</p></div>
+      </div>
+    );
   }
 
   if (!project) {
-    return <div>项目不存在</div>;
+    return (
+      <div className="dash-page">
+        <Navbar />
+        <div className="dash-empty"><p>项目不存在</p></div>
+      </div>
+    );
   }
 
   return (
-    <div className="container mt-6">
-      <button onClick={() => navigate('/dashboard')} className="btn btn-secondary mb-4">
-        返回首页
-      </button>
-
-      <h1>{project.name}</h1>
-      <p className="mb-4">{project.description}</p>
-
-      <div className="mb-6">
-        <h2>漫画列表</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem' }}>
-          {project.mangas.map((manga) => (
-            <div key={manga.id} className="card">
-              <h3 style={{ fontSize: '1rem' }}>{manga.title}</h3>
-              <p style={{ fontSize: '0.8rem', color: '#666' }}>
-                章节: {manga.chapters} | 状态: {manga.status}
-              </p>
-            </div>
-          ))}
+    <div className="dash-page">
+      <Navbar />
+      <div className="container pd-page">
+        {/* 顶部：返回 + 项目标题 */}
+        <div className="pd-header">
+          <button onClick={() => navigate('/dashboard')} className="dash-btn dash-btn-ghost pd-back">
+            ← 返回工作台
+          </button>
+          <div className="pd-title-row">
+            <h1 className="dash-title">{project.name}</h1>
+            <span className={`dash-proj-status ${project.status === 'completed' ? 'done' : 'active'}`}>
+              {project.status === 'completed' ? '已完结' : '进行中'}
+            </span>
+          </div>
+          <p className="pd-desc">{project.description || '暂无描述'}</p>
         </div>
-      </div>
 
-      <div className="mb-6">
-        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-          <button
-            onClick={() => setShowApplicationForm(true)}
-            className="btn btn-primary"
-          >
+        {/* 漫画列表 */}
+        <div className="pd-section">
+          <h2 className="dash-section-title">漫画列表（{project.mangas?.length || 0} 部）</h2>
+          {project.mangas && project.mangas.length > 0 ? (
+            <div className="pd-manga-grid">
+              {project.mangas.map((manga) => (
+                <div key={manga.id} className="pd-manga-card" onClick={() => navigate(`/manga/${manga.id}`)}>
+                  <div className="pd-manga-cover">
+                    <img
+                      src={manga.coverImage || `https://picsum.photos/seed/manga${manga.id}/300/400`}
+                      alt={manga.title}
+                      loading="lazy"
+                    />
+                    <span className={`manga-status-badge ${manga.status === 'completed' ? 'status-completed' : 'status-in-progress'}`}>
+                      {manga.status === 'completed' ? '已完结' : '连载中'}
+                    </span>
+                  </div>
+                  <div className="pd-manga-title">{manga.title}</div>
+                  <div className="pd-manga-meta">共 {manga.chapters || 0} 话</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="pd-empty">该项目暂无漫画</div>
+          )}
+        </div>
+
+        {/* 操作区 */}
+        <div className="pd-actions">
+          <button onClick={() => setShowApplicationForm(true)} className="dash-btn dash-btn-primary">
             申请加入项目
           </button>
-          <button
-            onClick={() => setShowSubmissionForm(true)}
-            className="btn btn-primary"
-          >
+          <button onClick={() => setShowSubmissionForm(true)} className="dash-btn dash-btn-dark">
             提交稿件
           </button>
         </div>
 
         {showApplicationForm && (
-          <div className="card">
-            <h3 className="mb-4">申请加入项目</h3>
+          <div className="card pd-form-card">
+            <h3 className="pd-form-title">申请加入项目</h3>
             <form onSubmit={handleApplicationSubmit}>
-              <div className="form-group">
-                <label htmlFor="skills">技能 (用逗号分隔)</label>
-                <input
-                  type="text"
-                  id="skills"
-                  value={skills}
-                  onChange={(e) => setSkills(e.target.value)}
-                  required
-                />
+              <div className="pd-field">
+                <label htmlFor="skills">技能（用逗号分隔）</label>
+                <input id="skills" type="text" value={skills} onChange={(e) => setSkills(e.target.value)} placeholder="如：日语N1, 校对, 修图" required />
               </div>
-              <div className="form-group">
+              <div className="pd-field">
                 <label htmlFor="experience">经验描述</label>
-                <textarea
-                  id="experience"
-                  value={experience}
-                  onChange={(e) => setExperience(e.target.value)}
-                  rows={4}
-                  required
-                />
+                <textarea id="experience" value={experience} onChange={(e) => setExperience(e.target.value)} rows={3} required />
               </div>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button type="submit" className="btn btn-primary">
-                  提交申请
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowApplicationForm(false)}
-                  className="btn btn-secondary"
-                >
-                  取消
-                </button>
+              <div className="pd-form-actions">
+                <button type="submit" className="dash-btn dash-btn-primary">提交申请</button>
+                <button type="button" className="dash-btn dash-btn-ghost" onClick={() => setShowApplicationForm(false)}>取消</button>
               </div>
             </form>
           </div>
         )}
 
         {showSubmissionForm && (
-          <div className="card">
-            <h3 className="mb-4">提交稿件</h3>
+          <div className="card pd-form-card">
+            <h3 className="pd-form-title">提交稿件</h3>
             <form onSubmit={handleSubmissionSubmit}>
-              <div className="form-group">
-                <label htmlFor="submissionType">类型</label>
-                <select
-                  id="submissionType"
-                  value={submissionType}
-                  onChange={(e) => setSubmissionType(e.target.value)}
-                  required
-                >
-                  <option value="translation">翻译</option>
-                  <option value="proofreading">校对</option>
-                  <option value="typesetting">排版</option>
-                  <option value="cleaning">修图</option>
-                </select>
+              <div className="pd-form-grid">
+                <div className="pd-field">
+                  <label htmlFor="submissionType">类型</label>
+                  <select id="submissionType" value={submissionType} onChange={(e) => setSubmissionType(e.target.value)} required>
+                    {Object.entries(TYPE_LABEL).map(([k, v]) => (
+                      <option key={k} value={k}>{v}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="pd-field">
+                  <label htmlFor="chapter">章节（支持小数，如 3.1）</label>
+                  <input type="number" id="chapter" value={chapter} onChange={(e) => setChapter(parseFloat(e.target.value) || 0)} min="0.1" step="0.1" required />
+                </div>
               </div>
-              <div className="form-group">
-                <label htmlFor="chapter">章节</label>
-                <input
-                  type="number"
-                  id="chapter"
-                  value={chapter}
-                  onChange={(e) => setChapter(parseFloat(e.target.value) || 0)}
-                  min="0.1"
-                  step="0.1"
-                  required
-                />
-              </div>
-              <div className="form-group">
+              <div className="pd-field">
                 <label htmlFor="files">文件（最多5个，单个≤10MB）</label>
-                <input
-                  type="file"
-                  id="files"
-                  multiple
-                  accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.zip"
-                  onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))}
-                  required
-                />
+                <input type="file" id="files" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.zip" onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))} required />
                 {selectedFiles.length > 0 && (
-                  <div style={{ fontSize: '0.8rem', color: '#666', marginTop: '4px' }}>
-                    已选择 {selectedFiles.length} 个文件
-                  </div>
+                  <div className="pd-file-note">已选择 {selectedFiles.length} 个文件</div>
                 )}
               </div>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button type="submit" className="btn btn-primary" disabled={uploading}>
+              <div className="pd-form-actions">
+                <button type="submit" className="dash-btn dash-btn-primary" disabled={uploading}>
                   {uploading ? '上传中...' : '提交稿件'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setShowSubmissionForm(false)}
-                  className="btn btn-secondary"
-                >
-                  取消
-                </button>
+                <button type="button" className="dash-btn dash-btn-ghost" onClick={() => setShowSubmissionForm(false)}>取消</button>
               </div>
             </form>
           </div>
         )}
-      </div>
 
-      {/* 稿件流程（五级流水线） */}
-      <div className="mb-6">
-        <h2>稿件流程</h2>
-        <p style={{ fontSize: '0.85rem', color: '#888', marginBottom: '0.75rem' }}>
-          翻译提交 → 校对审核 → 嵌字处理 → 监修审核 → 管理员终审通过
-        </p>
-        {resubmitTarget && (
-          <div className="card" style={{ marginBottom: '1rem' }}>
-            <h3 className="mb-2">重新提交「第{resubmitTarget.chapter}话」</h3>
-            <p style={{ fontSize: '0.85rem', color: '#888', marginBottom: '0.5rem' }}>
-              被驳回的稿件可修改后重新提交，流程将从「待校对」重新开始，历史记录保留。
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div className="form-group">
-                <label htmlFor="resubmit-type">类型</label>
-                <select
-                  id="resubmit-type"
-                  value={resubmitType}
-                  onChange={(e) => setResubmitType(e.target.value)}
-                >
-                  <option value="translation">翻译</option>
-                  <option value="proofreading">校对</option>
-                  <option value="typesetting">排版</option>
-                  <option value="cleaning">修图</option>
-                </select>
+        {/* 稿件流程（五级流水线） */}
+        <div className="pd-section">
+          <h2 className="dash-section-title">稿件流程</h2>
+          <p className="pd-flow-tip">翻译提交 → 校对审核 → 嵌字处理 → 监修审核 → 管理员终审通过</p>
+
+          {resubmitTarget && (
+            <div className="card pd-form-card">
+              <h3 className="pd-form-title">重新提交「第{resubmitTarget.chapter}话」</h3>
+              <p className="pd-flow-tip">被驳回的稿件可修改后重新提交，流程将从「待校对」重新开始，历史记录保留。</p>
+              <div className="pd-form-grid">
+                <div className="pd-field">
+                  <label htmlFor="resubmit-type">类型</label>
+                  <select id="resubmit-type" value={resubmitType} onChange={(e) => setResubmitType(e.target.value)}>
+                    {Object.entries(TYPE_LABEL).map(([k, v]) => (
+                      <option key={k} value={k}>{v}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="pd-field">
+                  <label htmlFor="resubmit-chapter">章节</label>
+                  <input type="number" id="resubmit-chapter" min="0.1" step="0.1" value={resubmitChapter} onChange={(e) => setResubmitChapter(parseFloat(e.target.value) || 0.1)} />
+                </div>
               </div>
-              <div className="form-group">
-                <label htmlFor="resubmit-chapter">章节</label>
-                <input
-                  type="number"
-                  id="resubmit-chapter"
-                  min="0.1"
-                  step="0.1"
-                  value={resubmitChapter}
-                  onChange={(e) => setResubmitChapter(parseFloat(e.target.value) || 0.1)}
-                />
+              <div className="pd-field">
+                <label htmlFor="resubmit-files">重新上传文件（可选，不选则保留原文件）</label>
+                <input type="file" id="resubmit-files" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.zip" onChange={(e) => setResubmitFiles(Array.from(e.target.files || []))} />
+                {resubmitFiles.length > 0 && <div className="pd-file-note">已选择 {resubmitFiles.length} 个文件</div>}
+              </div>
+              <div className="pd-form-actions">
+                <button className="dash-btn dash-btn-primary" disabled={resubmitting} onClick={handleResubmit}>
+                  {resubmitting ? '提交中...' : '确认重新提交'}
+                </button>
+                <button className="dash-btn dash-btn-ghost" onClick={() => { setResubmitTarget(null); setResubmitFiles([]); }}>取消</button>
               </div>
             </div>
-            <div className="form-group">
-              <label htmlFor="resubmit-files">重新上传文件（可选，不选则保留原文件）</label>
-              <input
-                type="file"
-                id="resubmit-files"
-                multiple
-                accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.zip"
-                onChange={(e) => setResubmitFiles(Array.from(e.target.files || []))}
-              />
-              {resubmitFiles.length > 0 && (
-                <div style={{ fontSize: '0.8rem', color: '#666', marginTop: 4 }}>已选择 {resubmitFiles.length} 个文件</div>
-              )}
-            </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <button className="btn btn-primary" disabled={resubmitting} onClick={handleResubmit}>
-                {resubmitting ? '提交中...' : '确认重新提交'}
-              </button>
-              <button
-                className="btn btn-secondary"
-                onClick={() => {
-                  setResubmitTarget(null);
-                  setResubmitFiles([]);
-                }}
-              >
-                取消
-              </button>
-            </div>
-          </div>
-        )}
-        {submissions.length === 0 ? (
-          <div className="card" style={{ color: '#999', padding: '1rem' }}>暂无稿件</div>
-        ) : (
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
-              <thead>
-                <tr style={{ background: '#f8f9fa', textAlign: 'left' }}>
-                  <th style={thStyle}>章节</th>
-                  <th style={thStyle}>类型</th>
-                  <th style={thStyle}>提交人</th>
-                  <th style={thStyle}>阶段</th>
-                  <th style={thStyle}>文件</th>
-                  <th style={thStyle}>操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {submissions.map((sub) => (
-                  <React.Fragment key={sub.id}>
-                    <tr style={{ borderBottom: '1px solid #eee' }}>
-                      <td style={tdStyle}>第{sub.chapter}话</td>
-                      <td style={tdStyle}>{sub.type}</td>
-                      <td style={tdStyle}>{sub.user?.username || '-'}</td>
-                      <td style={tdStyle}>
-                        <span className={`wf-stage wf-${sub.status}`}>{SUBMISSION_STAGE_LABEL[sub.status] || sub.status}</span>
-                      </td>
-                      <td style={tdStyle}>
-                        {(sub.files || []).length > 0
-                          ? sub.files.map((f, i) => (
-                              <a key={i} href={f} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8, fontSize: '0.85rem' }}>
-                                文件{i + 1}
-                              </a>
-                            ))
-                          : '无'}
-                      </td>
-                      <td style={tdStyle}>
-                        <button
-                          style={btnGhost}
-                          onClick={() => setExpandedId(expandedId === sub.id ? null : sub.id)}
-                        >
-                          {expandedId === sub.id ? '收起流程' : '查看流程'}
-                        </button>
-                        {canActOnSubmission(sub) && (
-                          <>
-                            <button style={{ ...btnGreen, marginLeft: 6 }} onClick={() => handleReview(sub, true)}>
-                              通过
-                            </button>
-                            <button style={{ ...btnRed, marginLeft: 6 }} onClick={() => handleReview(sub, false)}>
-                              驳回
-                            </button>
-                          </>
-                        )}
-                        {canResubmit(sub) && (
-                          <button
-                            style={{ ...btnGhost, marginLeft: 6, color: '#b45309', borderColor: '#f59e0b' }}
-                            onClick={() => {
-                              setResubmitTarget(sub);
-                              setResubmitType(sub.type || 'translation');
-                              setResubmitChapter(sub.chapter || 1);
-                              setExpandedId(null);
-                            }}
-                          >
-                            重新提交
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                    {expandedId === sub.id && (
+          )}
+
+          {submissions.length === 0 ? (
+            <div className="pd-empty">暂无稿件</div>
+          ) : (
+            <div className="card pd-table-card">
+              <table className="pd-table">
+                <thead>
+                  <tr>
+                    <th style={thStyle}>章节</th>
+                    <th style={thStyle}>类型</th>
+                    <th style={thStyle}>提交人</th>
+                    <th style={thStyle}>阶段</th>
+                    <th style={thStyle}>文件</th>
+                    <th style={thStyle}>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {submissions.map((sub) => (
+                    <React.Fragment key={sub.id}>
                       <tr>
-                        <td colSpan={6} style={{ ...tdStyle, background: '#fafafa' }}>
-                          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', padding: '0.5rem 0' }}>
-                            {(sub.stageHistory || []).map((h, i) => (
-                              <div
-                                key={i}
-                                style={{ fontSize: '0.8rem', background: '#fff', border: '1px solid #eee', borderRadius: 6, padding: '6px 10px' }}
-                              >
-                                <strong>{SUBMISSION_STAGE_LABEL[h.stage] || h.stage}</strong> · {h.action} · {h.actorName || ''}
-                                {h.feedback ? ` · 反馈: ${h.feedback}` : ''}
-                                <div style={{ color: '#999' }}>{new Date(h.at).toLocaleString()}</div>
-                              </div>
-                            ))}
-                          </div>
+                        <td style={tdStyle}>第{sub.chapter}话</td>
+                        <td style={tdStyle}>{TYPE_LABEL[sub.type] || sub.type}</td>
+                        <td style={tdStyle}>{sub.user?.username || '-'}</td>
+                        <td style={tdStyle}>
+                          <span className={`wf-stage wf-${sub.status}`}>{SUBMISSION_STAGE_LABEL[sub.status] || sub.status}</span>
+                        </td>
+                        <td style={tdStyle}>
+                          {(sub.files || []).length > 0
+                            ? sub.files.map((f, i) => (
+                                <a key={i} href={f} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8, fontSize: '0.85rem', color: '#1976d2' }}>
+                                  文件{i + 1}
+                                </a>
+                              ))
+                            : '无'}
+                        </td>
+                        <td style={tdStyle}>
+                          <button style={btnGhost} onClick={() => setExpandedId(expandedId === sub.id ? null : sub.id)}>
+                            {expandedId === sub.id ? '收起流程' : '查看流程'}
+                          </button>
+                          {canActOnSubmission(sub) && (
+                            <>
+                              <button style={{ ...btnGreen, marginLeft: 6 }} onClick={() => handleReview(sub, true)}>通过</button>
+                              <button style={{ ...btnRed, marginLeft: 6 }} onClick={() => handleReview(sub, false)}>驳回</button>
+                            </>
+                          )}
+                          {canResubmit(sub) && (
+                            <button
+                              style={{ ...btnGhost, marginLeft: 6, color: '#b45309', borderColor: '#f59e0b' }}
+                              onClick={() => { setResubmitTarget(sub); setResubmitType(sub.type || 'translation'); setResubmitChapter(sub.chapter || 1); setExpandedId(null); }}
+                            >
+                              重新提交
+                            </button>
+                          )}
                         </td>
                       </tr>
-                    )}
-                  </React.Fragment>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      <div>
-        <h2>项目动态</h2>
-        <div className="card" style={{ maxHeight: '300px', overflowY: 'auto', marginBottom: '1rem' }}>
-          {messages.map((message, index) => (
-            <div key={message.id || index} style={{ padding: '0.5rem 0', borderBottom: '1px solid #eee' }}>
-              <strong>{message.user?.username || message.user?.name || message.userId || '未知用户'}</strong>: {message.message}
+                      {expandedId === sub.id && (
+                        <tr>
+                          <td colSpan={6} style={{ ...tdStyle, background: '#fafafa' }}>
+                            <div className="pd-history">
+                              {(sub.stageHistory || []).map((h, i) => (
+                                <div key={i} className="pd-history-item">
+                                  <strong>{SUBMISSION_STAGE_LABEL[h.stage] || h.stage}</strong> · {h.action} · {h.actorName || ''}
+                                  {h.feedback ? ` · 反馈: ${h.feedback}` : ''}
+                                  <div className="pd-history-time">{new Date(h.at).toLocaleString()}</div>
+                                </div>
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
+          )}
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const input = e.target.message;
-            if (input.value.trim()) {
-              sendMessage(id, input.value.trim());
-              input.value = '';
-            }
-          }}
-        >
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <input
-              type="text"
-              name="message"
-              placeholder="发送消息..."
-              style={{ flex: 1, padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }}
-            />
-            <button type="submit" className="btn btn-primary">
-              发送
-            </button>
+
+        {/* 项目动态（聊天） */}
+        <div className="pd-section">
+          <h2 className="dash-section-title">项目动态</h2>
+          <div className="card pd-chat">
+            {messages.length === 0 ? (
+              <div className="pd-empty">暂无消息，来发第一条吧～</div>
+            ) : (
+              messages.map((message, index) => (
+                <div key={message.id || index} className="pd-msg">
+                  <strong>{message.user?.username || message.user?.name || message.userId || '未知用户'}</strong>
+                  <span>{message.message}</span>
+                </div>
+              ))
+            )}
           </div>
-        </form>
+          <form
+            className="pd-chat-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const input = e.target.message;
+              if (input.value.trim()) {
+                sendMessage(id, input.value.trim());
+                input.value = '';
+              }
+            }}
+          >
+            <input type="text" name="message" placeholder="发送消息..." />
+            <button type="submit" className="dash-btn dash-btn-primary">发送</button>
+          </form>
+        </div>
       </div>
     </div>
   );

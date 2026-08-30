@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getMangaById, getMangaMembers, getMangaChapters, getMangaBonus, Manga as MangaDetail } from '../api/manga';
+import { getSubmissions, SUBMISSION_STAGE_LABEL } from '../api/submission';
 import { createApplication } from '../api/application';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from '../services/toast';
@@ -9,6 +10,7 @@ import '../styles/manga-detail.scss';
 // 类型定义
 interface Member {
   id: string;
+  userId: string;
   code: string;
   role: string;
   position: string;
@@ -106,7 +108,7 @@ const EmptyIcon: React.FC = () => (
 const MangaDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [pageSize, setPageSize] = useState(10);
   const [chapterPage, setChapterPage] = useState(1);
   const [bonusPage, setBonusPage] = useState(1);
@@ -118,6 +120,7 @@ const MangaDetailPage: React.FC = () => {
   const [members, setMembers] = useState<Member[]>([]);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [bonus, setBonus] = useState<Bonus[]>([]);
+  const [submissions, setSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -139,6 +142,7 @@ const MangaDetailPage: React.FC = () => {
         setMangaDetail(mangaData);
         setMembers(membersData.map((m: any) => ({
           id: m.id,
+          userId: m.user?.id,
           code: m.user?.username || m.userId,
           role: m.role || '组员',
           position: m.position || '翻译',
@@ -148,6 +152,13 @@ const MangaDetailPage: React.FC = () => {
         })));
         setChapters(chaptersData.data);
         setBonus(bonusData);
+        // 稿件流程（按所属项目拉取）
+        try {
+          const subRes = await getSubmissions(1, 100, undefined, mangaData.projectId);
+          setSubmissions(subRes.data || []);
+        } catch {
+          setSubmissions([]);
+        }
       } catch (err) {
         console.error('获取漫画数据失败:', err);
         setError('获取漫画数据失败，请稍后重试');
@@ -162,11 +173,15 @@ const MangaDetailPage: React.FC = () => {
   // 计算总章节数
   const totalChapters = chapters.length;
 
+  // 当前用户是否已是该作品所在项目的成员（是则无需"申请加入"）
+  const isMember = !!(user && members.some((m) => m.userId === user.id));
+
   // 申请成为常驻组员（向漫画所属项目提交入组申请）
   const handleApplyResident = async () => {
     if (!isAuthenticated) {
       toast.info('请先登录后再申请加入');
-      navigate('/login');
+      setTimeout(() => window.dispatchEvent(new Event('openLoginModal')), 120);
+      navigate('/');
       return;
     }
     if (!mangaDetail) return;
@@ -381,9 +396,11 @@ const MangaDetailPage: React.FC = () => {
           <div className="section-header">
             <h2 className="section-title">『{mangaDetail.title}』的常驻组员</h2>
             <div className="section-action">
-              <button className="btn btn-outline btn-sm" onClick={handleApplyResident} disabled={applying}>
-                {applying ? '提交中...' : '申请成为常驻组员'}
-              </button>
+              {!isMember && (
+                <button className="btn btn-outline btn-sm" onClick={handleApplyResident} disabled={applying}>
+                  {applying ? '提交中...' : '申请成为常驻组员'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -434,6 +451,46 @@ const MangaDetailPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+        </div>
+
+        {/* 稿件流程（该漫画所属项目） */}
+        <div className="members-section">
+          <div className="section-header">
+            <h2 className="section-title">『{mangaDetail.title}』的稿件流程</h2>
+            <div className="section-action">
+              <button
+                className="btn btn-outline btn-sm"
+                onClick={() => navigate(`/project/${mangaDetail.projectId}`)}
+              >
+                进入完整项目流程（提交/审核）
+              </button>
+            </div>
+          </div>
+          {submissions.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-icon"><EmptyIcon /></div>
+              <div className="empty-text">暂无稿件，可进入完整项目流程提交</div>
+            </div>
+          ) : (
+            <div className="manga-info-table" style={{ marginTop: 0 }}>
+              {submissions.map((sub) => (
+                <div key={sub.id} className="manga-info-row">
+                  <div className="manga-info-cell">
+                    <span className="manga-info-label">章节</span>
+                    <span className="manga-info-value">第{sub.chapter}话 · {sub.type}</span>
+                  </div>
+                  <div className="manga-info-cell">
+                    <span className="manga-info-label">提交人</span>
+                    <span className="manga-info-value">{sub.user?.username || '-'}</span>
+                  </div>
+                  <div className="manga-info-cell">
+                    <span className="manga-info-label">阶段</span>
+                    <span className={`wf-stage wf-${sub.status}`}>{SUBMISSION_STAGE_LABEL[sub.status] || sub.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* 单话列表区域 */}

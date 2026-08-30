@@ -21,7 +21,9 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requireAdmin 
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    // 未登录：回首页并弹出登录弹窗（稍等导航栏挂载后再触发事件）
+    setTimeout(() => window.dispatchEvent(new Event('openLoginModal')), 120);
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
 
   if (requireAdmin && !isAdmin) {

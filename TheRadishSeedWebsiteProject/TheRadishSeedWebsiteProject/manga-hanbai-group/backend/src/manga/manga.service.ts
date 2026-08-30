@@ -9,6 +9,39 @@ import { CreateBonusDto } from './dto/create-bonus.dto';
 export class MangaService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // 我负责的漫画：管理员全量；普通用户=其负责项目(任负责人) + 作为成员加入的项目 下的漫画
+  async findMine(userId: string, role: string, page: number = 1, limit: number = 100) {
+    const p = Math.max(1, Number(page) || 1);
+    const l = Math.min(100, Math.max(1, Number(limit) || 10));
+    const skip = (p - 1) * l;
+
+    if (role === 'admin') {
+      return this.findAll(p, l);
+    }
+
+    const [memberships, managed] = await Promise.all([
+      this.prisma.member.findMany({ where: { userId }, select: { projectId: true } }),
+      this.prisma.project.findMany({ where: { managerId: userId }, select: { id: true } }),
+    ]);
+    const projectIds = [...new Set([...memberships.map((m) => m.projectId), ...managed.map((m) => m.id)])];
+    if (projectIds.length === 0) {
+      return { data: [], total: 0, page: p, limit: l, totalPages: 0 };
+    }
+
+    const where: any = { deletedAt: null, projectId: { in: projectIds } };
+    const [data, total] = await Promise.all([
+      this.prisma.manga.findMany({
+        skip,
+        take: l,
+        where,
+        include: { project: { select: { id: true, name: true } } },
+        orderBy: { updatedAt: 'desc' },
+      }),
+      this.prisma.manga.count({ where }),
+    ]);
+    return { data, total, page: p, limit: l, totalPages: Math.ceil(total / l) };
+  }
+
   async create(createMangaDto: CreateMangaDto) {
     return this.prisma.manga.create({
       data: createMangaDto as any,

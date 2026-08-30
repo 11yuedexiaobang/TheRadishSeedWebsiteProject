@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Query, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Query, NotFoundException, Request } from '@nestjs/common';
 import { MangaService } from './manga.service';
 import { CreateMangaDto } from './dto/create-manga.dto';
 import { UpdateMangaDto } from './dto/update-manga.dto';
@@ -41,6 +41,13 @@ export class MangaController {
       return this.mangaService.findByProject(projectId, page, limit);
     }
     return this.mangaService.findAll(page, limit, search, status, genre);
+  }
+
+  // 我负责的漫画（登录用户所属项目下的漫画）
+  @UseGuards(JwtAuthGuard)
+  @Get('mine')
+  async findMine(@Request() req, @Query() pagination: PaginationDto) {
+    return this.mangaService.findMine(req.user.id, req.user.role, pagination.page ?? 1, pagination.limit ?? 100);
   }
 
   @Get(':id')
