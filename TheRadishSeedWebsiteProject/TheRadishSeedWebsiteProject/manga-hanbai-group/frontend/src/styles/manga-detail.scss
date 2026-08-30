@@ -476,6 +476,11 @@
     background-color: var(--md-tag-review);
     color: var(--md-tag-review-text);
   }
+
+  &.supervision {
+    background-color: #e0e7ff;
+    color: #3730a3;
+  }
 }
 
 // 时间样式

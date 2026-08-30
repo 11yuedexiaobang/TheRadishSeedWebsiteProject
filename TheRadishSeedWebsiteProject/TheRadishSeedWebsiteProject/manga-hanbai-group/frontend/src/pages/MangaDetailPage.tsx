@@ -12,7 +12,7 @@ interface Member {
   code: string;
   role: string;
   position: string;
-  positionType: 'translate' | 'proofread' | 'typeset' | 'review';
+  positionType: string;
   firstContact: string;
   lastSubmission: string;
 }
@@ -36,11 +36,13 @@ const positionTagMap: Record<string, { text: string; class: string }> = {
   translate: { text: '翻译', class: 'translate' },
   proofread: { text: '校对', class: 'proofread' },
   typeset: { text: '嵌字', class: 'typeset' },
-  review: { text: '审核', class: 'review' }
+  review: { text: '审核', class: 'review' },
+  supervision: { text: '监修', class: 'supervision' }
 };
 
 // 后端岗位字符串 → positionType
-function mapPosition(position: string): 'translate' | 'proofread' | 'typeset' | 'review' {
+function mapPosition(position: string): string {
+  if (position.includes('监修')) return 'supervision';
   if (position.includes('校对')) return 'proofread';
   if (position.includes('嵌字')) return 'typeset';
   if (position.includes('审')) return 'review';
