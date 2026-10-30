@@ -119,6 +119,7 @@ const Dashboard = () => {
             <p className="dash-subtitle">这是你的作品空间，查看每一部漫画的详情与制作进度</p>
           </div>
           <div className="dash-header-right">
+            <button onClick={() => navigate('/')} className="dash-btn dash-btn-ghost">返回首页</button>
             {isAdmin && (
               <button onClick={() => navigate('/admin')} className="dash-btn dash-btn-dark">进入管理后台</button>
             )}
